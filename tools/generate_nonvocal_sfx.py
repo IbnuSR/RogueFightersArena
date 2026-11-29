@@ -47,6 +47,8 @@ STYLE = {
 }
 
 # Sumber per gaya: (swing1, swing2, swing3, impact1, impact2, impact3)
+# swing = desingan LIMB-nya (pedang/kick/tinju) supaya terasa sesuai gerak,
+# impact = benturan saat mendarat.
 STYLE_SOURCES = {
     "blade": {
         "swing": ["sfx_sword_slice1.ogg", "sfx_knife_slice1.wav", "sfx_knife_slice2.wav"],
@@ -54,15 +56,18 @@ STYLE_SOURCES = {
     },
     "kick": {
         "swing": ["sfx_whoosh_light.ogg", "sfx_whoosh_mid.ogg", "sfx_whoosh_heavy.ogg"],
-        "impact": ["sfx_impact_small1.wav", "sfx_hit_light2.ogg", "sfx_punch_heavy1.wav"],
+        "impact": ["sfx_impact_small1.wav", "sfx_hit_light2.ogg", "sfx_punch_medium1.wav"],
     },
+    # Tinju: swing = desingan LUNGAN (whoosh), impact = PUKULAN (punch),
+    # bukan desingan pisau -> cocok buat dmitri/tyrone/buruh/geng.
     "heavy": {
-        "swing": ["sfx_whoosh_mid.ogg", "sfx_whoosh_heavy.ogg", "sfx_knife_draw2.wav"],
-        "impact": ["sfx_impact_small3.wav", "sfx_punch_medium1.wav", "sfx_punch_heavy2.wav"],
+        "swing": ["sfx_whoosh_light.ogg", "sfx_whoosh_mid.ogg", "sfx_whoosh_heavy.ogg"],
+        "impact": ["sfx_punch_medium1.wav", "sfx_punch_heavy1.wav", "sfx_punch_heavy2.wav"],
     },
 }
-# Boss berat: serangan ke-3 (jurus besar/spesial) pakai boom berat
-BOOM3 = {"kapten_brak", "alaric_voss", "dmitri"}
+# Jatuhan/slam berat di attack_3 (leher/grappler & boss). Dmitri (judo throw)
+# dapat suara "badan jatuh", bukan tebasan atau pukulan.
+SLAM3 = {"dmitri", "kapten_brak", "alaric_voss"}
 
 STEPS = ["sfx_footstep1.ogg", "sfx_footstep2.ogg", "sfx_footstep3.ogg",
          "sfx_footstep4.ogg", "sfx_footstep5.ogg", "sfx_footstep6.ogg"]
@@ -148,7 +153,9 @@ def gen_moves(char_id, ci):
             start=1):
         move = f"attack_{n}"
         files = [s["swing"][n - 1], s["impact"][n - 1]]
-        if n == 3 and char_id in BOOM3:
+        if n == 3 and char_id in SLAM3:
+            # Grappler/leher: swing jadi "badan jatuh", impact jadi "gema berat"
+            files[0] = "sfx_leather_drop.ogg"
             files[1] = "sfx_boom_heavy.wav"
         inputs = ["-i", src(files[0]), "-i", src(files[1])]
         fgraph = (
@@ -185,9 +192,11 @@ def gen_attacks(char_id, ci):
         delay_ms = ("90", "130", "190")[n - 1]
         pitch = (0.80 + (ci % 4) * 0.06) + (0.10 if n == 2 else -0.05 if n == 3 else 0.0)
         imp = s["impact"][n - 1]
-        if n == 3 and char_id in BOOM3:
-            imp = "sfx_boom_heavy.wav"
-        inputs = ["-i", src(s["swing"][n - 1]), "-i", src(imp)]
+        swing = s["swing"][n - 1]
+        if n == 3 and char_id in SLAM3:
+            swing = "sfx_leather_drop.ogg"  # grappler: swing jadi badan-jatuh
+            imp = "sfx_boom_heavy.wav"       # impact jadi gema berat
+        inputs = ["-i", src(swing), "-i", src(imp)]
         fgraph = (
             f"[0:a]aresample=44100,atrim=0:{dur},atempo={tempo}[s];"
             f"[1:a]aresample=44100,adelay={delay_ms}|{delay_ms},atrim=0:{dur}[i];"
