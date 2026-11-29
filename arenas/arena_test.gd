@@ -146,6 +146,10 @@ var list_background: Array[Texture2D] = [
 
 var bg_index: int = 0
 
+# true setelah ronde pertama free-battle di-random, supaya rotasi antar-ronde
+# tetap berurutan (tidak di-random ulang tiap ronde). Di-reset saat match baru.
+var _free_battle_started: bool = false
+
 
 # ==========================================
 # STATUS PERTANDINGAN
@@ -865,16 +869,30 @@ func _set_background() -> void:
 
 			background.texture = load(chapter.arena_bg)
 
+			background.visible = true
+
 			return
 
 
 	# ======================================
 	# BACKGROUND FREE BATTLE
 	# ======================================
+	# Pakai asset background yang sudah ada, di-random di ronde pertama,
+	# lalu berganti tiap ronde (dipelihara _next_free_battle_background).
 
 	if list_background.size() > 0 and background:
 
+		# Random hanya untuk ronde pertama (bg_index=0), agar tiap match
+		# mulai dari latar acak; rotasi antar-ronde tetap berurutan.
+		if bg_index == 0 and not _free_battle_started:
+
+			bg_index = randi() % list_background.size()
+
+			_free_battle_started = true
+
 		background.texture = list_background[bg_index]
+
+		background.visible = true
 
 
 # ==========================================

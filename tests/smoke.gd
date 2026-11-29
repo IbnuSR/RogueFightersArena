@@ -96,6 +96,19 @@ func _run() -> void:
 	_check(arena.has_node("OverlayLayer/PauseMenu"), "menu pause ada")
 	_check(arena.has_node("OverlayLayer/GameOverMenu"), "menu game over ada")
 
+	# 2b. Background free-battle: sprite terlihat + texture ter-set
+	var bg: Sprite2D = arena.get_node("Background")
+	_check(bg != null, "node Background ada")
+	if bg:
+		# Paksa ulang di state awal free-battle supaya random + visible
+		arena._free_battle_started = false
+		arena.bg_index = 0
+		arena._set_background()
+		_check(bg.visible, "Background.visible = true di free-battle")
+		_check(bg.texture != null, "Background.texture ter-set (bukan abu-abu kosong)")
+		_check(arena.list_background.size() > 0,
+			"list_background berisi %d" % arena.list_background.size())
+
 	# 3. Simulasi K.O. -> ronde selesai -> menang 2x -> game over
 	arena.round_active = true
 	arena._on_fighter_died(f2)
