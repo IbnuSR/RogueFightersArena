@@ -3,6 +3,7 @@ extends Control
 const CHARACTER_SELECT := "res://ui/character_select/character_select.tscn"
 const CHAPTER_MAP := "res://scenes/main_menu/pilih_chapter/pilih_chapter.tscn"
 const SETTINGS := "res://ui/settings/settings.tscn"
+const CHARACTER_GALLERY := "res://scenes/main_menu/character/character_gallery.tscn"
 
 @onready var story_btn: TextureButton = $Button/storymode
 @onready var free_btn: TextureButton = $Button/freebattle
@@ -40,10 +41,7 @@ func _on_freebattle_pressed() -> void:
 
 func _on_character_pressed() -> void:
 	Audio.play_sfx("ui_click", -4.0)
-	if has_node("/root/GameSession"):
-		GameSession.reset()
-		GameSession.mode = GameSession.Mode.FREE_FIGHT
-	_go(CHARACTER_SELECT)
+	get_tree().change_scene_to_file(CHARACTER_GALLERY)
 
 func _on_settings_pressed() -> void:
 	Audio.play_sfx("ui_click", -4.0)

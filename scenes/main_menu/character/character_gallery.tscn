@@ -1,0 +1,23 @@
+[gd_scene format=3 uid="uid://b7k6lhljtsyhv"]
+
+[ext_resource type="Texture2D" uid="uid://bvuvtvmdesiy6" path="res://assets/image/caracter/bg_caracter.png" id="1_k06oo"]
+[ext_resource type="Script" uid="uid://uowhcohgokhc" path="res://scripts/character/character_gallery.gd" id="1_xsoem"]
+
+[node name="GaleriKarakter" type="Control" unique_id=55639004]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_xsoem")
+
+[node name="LatarBelakang" type="TextureRect" parent="." unique_id=296220055]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+texture = ExtResource("1_k06oo")
+expand_mode = 1
