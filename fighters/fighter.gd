@@ -365,26 +365,34 @@ const CHARACTERS := {
 		},
 	},
 	"kapten_brak": {
-		# Badan asli (bukan palette swap): idle = strip asli 10 frame;
-		# 9 animasi lain dibangun prosedural dari frame 0 idle
-		# (tools/build_boss_strips.py). Geometri seragam (kaki y=256,
-		# badan 115 px) sehingga TIDAK butuh anim_fix.
 		"folder": "res://assets/bosses/boss_kapten_brak",
 		"frame_h": 256,
-		"sprite_scale": 1.983,
+		"sprite_scale": 1.15,
 		"feet_y": 256,
 		"stats": {"hp": 160, "dmg": 1.2, "spd": 0.85},
+		"anim_speeds": {
+			"idle": 4.0,
+			"walk": 6.0,
+			"run": 8.0,
+			"jump": 6.0,
+			"attack_1": 8.0,
+			"attack_2": 8.0,
+			"attack_3": 6.0,
+			"shield": 4.0,
+			"hurt": 6.0,
+			"dead": 4.0
+		},
 		"frames": {
-			"idle": [10, 256],
-			"walk": [8, 320],
-			"run": [8, 320],
-			"jump": [12, 320],
-			"attack_1": [7, 320],
-			"attack_2": [5, 320],
-			"attack_3": [3, 320],
-			"shield": [2, 320],
-			"hurt": [2, 320],
-			"dead": [3, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"ular_neon": {
@@ -580,7 +588,8 @@ func set_character(char_id: String) -> void:
 		var spec: Array = frame_data[anim_name]
 		var count: int = spec[0]
 		var frame_w: int = spec[1]
-		var tex: Texture2D = load(data["folder"] + "/" + anim_name + ".png")
+		var texture_name: String = anim_name
+		var tex: Texture2D = load(data["folder"] + "/" + texture_name + ".png")
 		for i in count:
 			var at := AtlasTexture.new()
 			at.atlas = tex
@@ -788,6 +797,7 @@ var char_data: Dictionary = {}
 func _play_safe(anim_name: String):
 	if _has_anim(anim_name) and sprite.animation != anim_name:
 		sprite.play(anim_name)
+		_play_move_sfx(anim_name)
 	_apply_anim_fix(anim_name)
 
 
@@ -831,6 +841,9 @@ func _attack(attack_name: String, from_crouch: bool = false, is_special: bool = 
 	current_attack_name = attack_name
 	current_is_special = is_special
 	current_is_crouch_attack = from_crouch
+	var attack_sfx: String = await _attack_sfx_for_character(attack_name)
+	var attack_volume: float = -4.0 if attack_name == "attack_1" else -2.0
+	Audio.play_sfx(attack_sfx, attack_volume)
 	# Damage dasar (sebelum scaling kombo & trait — dihitung saat kena
 	# di _compute_hit_damage). Special: damage flat 25.
 	if is_special:
@@ -839,10 +852,6 @@ func _attack(attack_name: String, from_crouch: bool = false, is_special: bool = 
 		current_damage = int(atk["damage"] * dmg_mult)
 	already_hit.clear()
 	_setup_hitbox(atk)
-	if attack_name == "attack_3" or is_special:
-		Audio.play_sfx("swing_heavy", -2.0)
-	else:
-		Audio.play_sfx("swing", -4.0)
 
 	# Mainkan animasi serangan (nama key = nama animasi)
 	_play_safe(attack_name)
@@ -870,8 +879,52 @@ func _attack(attack_name: String, from_crouch: bool = false, is_special: bool = 
 	is_attacking = false
 
 
+func _play_move_sfx(move_name: String) -> void:
+	# Suara fisik gerakan (non-vokal) dari character_moves/
+	var path := "res://assets/audio/character_moves/%s_%s.ogg" % [character_id, move_name]
+	if ResourceLoader.exists(path):
+		Audio.play_sfx(path, -4.0)
+
+
+func _attack_sfx_for_character(attack_name: String) -> String:
+	# Setiap karakter dan jurus memiliki variasi pitch/warna suara tersendiri (non-vokal).
+	var attack_id := attack_name if attack_name in ["attack_1", "attack_2", "attack_3"] else "attack_1"
+	var custom_sfx := "res://assets/audio/character_attacks/%s_%s.ogg" % [character_id, attack_id]
+	if ResourceLoader.exists(custom_sfx):
+		return custom_sfx
+	var profile: Dictionary = {
+		"samurai": "swing_heavy",
+		"shinobi": "swing",
+		"arga": "hit",
+		"marco": "block",
+		"dmitri": "hit_heavy",
+		"lin": "swing",
+		"nok": "hit",
+		"sora": "block",
+		"tyrone": "hit_heavy",
+		"han": "swing_heavy",
+		"valeria": "swing",
+		"anika": "jump",
+		"buruh_bayaran": "hit_heavy",
+		"penyelundup": "hit",
+		"pengawal_elit": "block",
+		"murid_dojo": "swing",
+		"geng_jalanan": "hit",
+		"kapten_brak": "hit_heavy",
+		"alaric_voss": "hit_heavy",
+		"guru_sunyi": "block",
+		"ular_neon": "swing",
+	}
+	var base_sfx: String = str(profile.get(character_id, "swing"))
+	if attack_name == "attack_3" and base_sfx in ["swing", "hit"]:
+		return "hit_heavy"
+	return base_sfx
+
+
 func _setup_hitbox(atk: Dictionary) -> void:
 	var box_size: Vector2 = atk["size"]
+	if character_id == "kapten_brak":
+		box_size *= 1.5 # Anchor itu besar!
 	(hitbox_shape.shape as RectangleShape2D).size = box_size
 	hitbox_visual.size = box_size
 	hitbox_visual.position = -box_size / 2.0
@@ -890,6 +943,8 @@ func _reach_bonus(attack_name: String) -> float:
 		bonus += 40.0
 	if current_is_special:
 		bonus += 20.0
+	if character_id == "kapten_brak":
+		bonus += 25.0
 	return bonus
 
 
@@ -1065,10 +1120,6 @@ func take_damage(amount: int, attacker: Node2D = null, attack_name: String = "",
 	# Jika tidak block, baru terkena damage normal: hitstun + knockback.
 	health = maxi(health - amount, 0)
 	health_changed.emit(health, max_health)
-	if amount >= 14 or attack_name == "attack_3" or unblockable:
-		Audio.play_sfx("hit_heavy", 0.0)
-	else:
-		Audio.play_sfx("hit", -2.0)
 	got_hit.emit(amount)
 	_gain_meter(METER_GAIN_HURT)
 

@@ -62,9 +62,27 @@ def key_green(im: Image.Image) -> Image.Image:
 
 def load_body(boss: str) -> Image.Image:
     if boss == "kapten_brak":
-        strip = Image.open(os.path.join(BOSSES, "boss_kapten_brak", "kapten_brak_idle.png"))
+        strip = Image.open(os.path.join(BOSSES, "boss_kapten_brak", "idle.png"))
+        # Kapten Brak idle: 10 frame × 256px, crop each frame to consistent body height
+        # Find the minimum y-top across all frames to ensure uniform cropping
+        # (getbbox() varies per frame because poses shift slightly vertically)
         frame0 = strip.crop((0, 0, 256, 256)).convert("RGBA")
-        body = frame0.crop(frame0.getbbox())
+        # Find bbox across all 10 frames to determine the common top position
+        all_bboxes = []
+        for i in range(10):
+            frame = strip.crop((i * 256, 0, (i + 1) * 256, 256)).convert("RGBA")
+            bbox = frame.getbbox()
+            if bbox:
+                all_bboxes.append(bbox)
+        if all_bboxes:
+            # Use the minimum y0 (top) across all frames for consistent cropping
+            min_y0 = min(b[1] for b in all_bboxes)
+            # Crop frame 0 from that consistent top to bottom (256)
+            frame0_cropped = frame0.crop((0, min_y0, 256, 256))
+            body = frame0_cropped
+        else:
+            body = frame0
+        # Now resize to target body height
     else:
         src = {
             "ular_neon": "media-generation-ular-neon-0-5a5b98b6-7c34-4779-bff7-01b1ca1d90a9.png",

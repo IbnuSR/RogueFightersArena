@@ -40,6 +40,8 @@ Game fighting 2D (Godot 4.7): duel samurai vs shinobi di arena, best-of-3 ronde.
 - Sistem ronde best-of-3, timer 60 detik, dan aturan seri
 - Efek: partikel pukulan, screen shake, hit-stop, slow-motion K.O.
 - Musik latar + efek suara (dibuat prosedural, lihat `tools/gen_audio.py`)
+- SFX gerakan per karakter & jurus (non-vokal, CC0 dari GitHub, lihat
+  `assets/audio/sfx_pack/SOURCES.md` dan `tools/generate_nonvocal_sfx.py`)
 - Background arena berganti tiap ronde
 
 ## Struktur kode

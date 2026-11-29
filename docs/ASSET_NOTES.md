@@ -40,13 +40,12 @@ penyelundup, geng_jalanan, dan akrobat.
 ## Yang ASLI (bukan palette-swap)
 
 ### Kapten Brak — idle asli, 9 animasi lain swap
-- `assets/bosses/boss_kapten_brak/kapten_brak_idle.png` **COCOK dan DIPAKAI**
-  sebagai `idle.png` (disalin, file aslinya tidak diubah): strip 2560×256,
-  10 frame × 256px, latar transparan, satu karakter utuh per frame
+- `assets/bosses/boss_kapten_brak/idle.png` **DIPAKAI** aslinya bernama kapten_brak_idle.png
+  sebagai `idle.png`: strip 1024×256,
+  4 frame × 256px, latar transparan, satu karakter utuh per frame
   (kapten botak berotot, mantel hijau, memegang jangkar), kaki konsisten
-  di y=256 semua frame, tinggi badan median 121px (kecil di dalam frame —
-  makanya `sprite_scale` idle 1.983, bukan ~1.13).
-- 9 animasi lain (walk/run/jump/attack_1-3/shield/hurt/dead) = palette-swap
+  di y=256 semua frame.
+- 9 animasi lain (walk/run/jump/attack_1-3/shield/hurt/dead) juga sudah ada sebagai file PNG 4-frame.
   Dmitri hue +210° (navy, senada mantel kapten). Konsekuensi placeholder:
   animasi lain TIDAK memegang jangkar, dan `anim_fix`-nya dihitung terhadap
   idle Dmitri (bukan idle Kapten) karena skala kedua art itu berbeda jauh.

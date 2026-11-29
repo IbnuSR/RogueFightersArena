@@ -1,3 +1,17 @@
 # Godot 4+ specific ignores
 .godot/
 /android/
+
+# Godot binary (jangan commit executable 180 MB)
+Godot_v4.7.2-stable_win64.exe/
+
+# Windows & editor junk
+desktop.ini
+Thumbs.db
+
+# Python
+__pycache__/
+*.pyc
+
+# Kerja-area sementara (scratch) — jangan commit
+scratch/
