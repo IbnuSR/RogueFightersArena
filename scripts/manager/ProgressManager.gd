@@ -455,8 +455,10 @@ func load_progress() -> void:
 # DATA AWAL / DEFAULT
 # ==================================
 
+
 func reset_data_default() -> void:
 
+	# Reset progres 4 chapter, masing-masing memiliki 4 stage
 	stage_progress = [
 		[false, false, false, false],
 		[false, false, false, false],
@@ -464,6 +466,7 @@ func reset_data_default() -> void:
 		[false, false, false, false]
 	]
 
+	# Reset daftar chapter selesai
 	completed_chapters = []
 
 	# HANYA SAMURAI YANG TERBUKA
@@ -471,6 +474,7 @@ func reset_data_default() -> void:
 
 	highest_chapter = 0
 
+	# Reset volume audio
 	music_volume = 0.8
 	sfx_volume = 0.8
 
