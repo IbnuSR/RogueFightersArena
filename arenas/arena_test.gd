@@ -61,6 +61,12 @@ const UNLOCK_POPUP_SIZE := Vector2(900, 492)
 const COUNTDOWN_OFFSET := Vector2(0, 0)
 
 
+# Posisi spawn awal tiap ronde: pemain di kiri, musuh di tepi kanan arena.
+# Musuh "masuk" berjalan dari kanan ke kiri seolah baru masuk ke arena.
+const SPAWN_P1 := Vector2(232, 636)
+const SPAWN_P2 := Vector2(1150, 636)
+
+
 # ==========================================
 # DURASI COUNTDOWN
 # ==========================================
@@ -1035,10 +1041,41 @@ func _hide_countdown() -> void:
 
 
 # ==========================================
+# POSISI SPAWN AWAL RONDE
+# ==========================================
+
+## Reset posisi kedua fighter ke titik spawn (pemain kiri, musuh kanan),
+## lalu atur facing-nya menghadap lawan. Dipanggil di awal tiap ronde
+## (_start_countdown) supaya musuh selalu "masuk" berjalan dari kanan.
+func _reset_fighter_positions() -> void:
+
+	fighter_1.global_position = SPAWN_P1
+
+	fighter_2.global_position = SPAWN_P2
+
+	fighter_1.velocity = Vector2.ZERO
+
+	fighter_2.velocity = Vector2.ZERO
+
+	# facing: pemain (kiri) menghadap kanan (+1), musuh (kanan) menghadap kiri (-1)
+	fighter_1.facing = 1
+	fighter_2.facing = -1
+
+	if is_instance_valid(fighter_1) and fighter_1.has_method("_apply_facing"):
+		fighter_1._apply_facing()
+
+	if is_instance_valid(fighter_2) and fighter_2.has_method("_apply_facing"):
+		fighter_2._apply_facing()
+
+
+# ==========================================
 # COUNTDOWN
 # ==========================================
 
 func _start_countdown() -> void:
+
+	# Reset posisi: pemain di kiri, musuh masuk dari tepi kanan
+	_reset_fighter_positions()
 
 	round_active = false
 

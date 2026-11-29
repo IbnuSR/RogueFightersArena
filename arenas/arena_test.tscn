@@ -631,7 +631,7 @@ animation = &"dead"
 script = ExtResource("3_t8rd8")
 
 [node name="Fighter2" parent="." unique_id=1233398491 instance=ExtResource("1_qpp04")]
-position = Vector2(800, 600)
+position = Vector2(1150, 636)
 body_color = Color(0.85490197, 0, 0, 1)
 
 [node name="Sprite" parent="Fighter2" index="4" unique_id=1664117855]
