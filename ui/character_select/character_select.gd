@@ -7,16 +7,41 @@ extends Control
 
 const GOLD := Color(1.0, 0.84, 0.2)
 
-const INFO_TEMPLATE := "res://assets/image/pilih_karakter/character_info_card.png"
+const INFO_TEMPLATE := "res://assets/image/caracter/kartu.png"
 
 const CHARACTER_CARD_SCENE := preload(
-    "res://scenes/character_select/character_card.tscn"
+	"res://scenes/character_select/character_card.tscn"
 )
 
 const BUTTON_BACK := "res://assets/ui/buttons/tombol_kembali.png"
 const BUTTON_CONTINUE := "res://assets/ui/buttons/tombol_lanjut_pilih_lawan.png"
 const BUTTON_START := "res://assets/ui/buttons/tombol_mulai.png"
 const BUTTON_FIGHT := "res://assets/ui/buttons/tombol_mulai_bertarung.png"
+
+
+# =========================================================
+# PENGATURAN STATISTIK
+# =========================================================
+
+const STAT_BAR_X := 147.0
+const STAT_BAR_WIDTH := 176.0
+const STAT_BAR_HEIGHT := 18.0
+
+const STAT_HP_Y := 434.0
+const STAT_DMG_Y := 467.0
+const STAT_SPD_Y := 500.0
+
+const STAT_BAR_COLOR := Color("#FFB20D")
+
+const MAX_HP := 200.0
+const MAX_DMG := 2.0
+const MAX_SPD := 2.0
+
+# TRUE = tampilkan angka persentase
+# FALSE = hanya tampilkan bar kuning
+
+const SHOW_STAT_PERCENTAGE := true
+
 
 # =========================================================
 # SEMUA KARAKTER
@@ -46,6 +71,7 @@ const ALL_CHARACTERS: Array[String] = [
 	"alaric_voss",
 ]
 
+
 # =========================================================
 # VARIABLES
 # =========================================================
@@ -59,6 +85,8 @@ var _info_portrait: TextureRect
 var _info_name: Label
 var _info_style: Label
 var _info_bio: Label
+
+var _stat_layer: Control
 
 var _hp_bar: Panel
 var _dmg_bar: Panel
@@ -78,7 +106,7 @@ var _cells: Dictionary = {}
 # =========================================================
 
 func _ready() -> void:
-	# Hentikan musik Main Menu saat memilih karakter.
+
 	Audio.stop_music()
 
 	print("========== CEK CHARACTER SELECT ==========")
@@ -106,6 +134,10 @@ func _ready() -> void:
 
 func _build() -> void:
 
+	# =====================================================
+	# VIDEO BACKGROUND
+	# =====================================================
+
 	var video_bg := VideoStreamPlayer.new()
 
 	video_bg.set_anchors_and_offsets_preset(
@@ -113,7 +145,7 @@ func _build() -> void:
 	)
 
 	video_bg.stream = load(
-        "res://assets/backgrounds/video/bacground_pilih_karakter.ogv"
+		"res://assets/backgrounds/video/bacground_pilih_karakter.ogv"
 	)
 
 	video_bg.expand = true
@@ -130,7 +162,10 @@ func _build() -> void:
 	else:
 		push_warning("Video background tidak ditemukan!")
 
+
+	# =====================================================
 	# OVERLAY GELAP
+	# =====================================================
 
 	var overlay := ColorRect.new()
 
@@ -144,7 +179,10 @@ func _build() -> void:
 
 	add_child(overlay)
 
+
+	# =====================================================
 	# MARGIN UTAMA
+	# =====================================================
 
 	var margin := MarginContainer.new()
 
@@ -159,7 +197,10 @@ func _build() -> void:
 
 	add_child(margin)
 
+
+	# =====================================================
 	# LAYOUT KIRI DAN KANAN
+	# =====================================================
 
 	var main := HBoxContainer.new()
 
@@ -167,7 +208,10 @@ func _build() -> void:
 
 	margin.add_child(main)
 
+
+	# =====================================================
 	# BAGIAN KIRI
+	# =====================================================
 
 	var left := VBoxContainer.new()
 
@@ -182,7 +226,10 @@ func _build() -> void:
 
 	left.add_child(top_space)
 
+
+	# =====================================================
 	# SCROLL DAFTAR KARAKTER
+	# =====================================================
 
 	var scroll := ScrollContainer.new()
 
@@ -194,7 +241,10 @@ func _build() -> void:
 
 	left.add_child(scroll)
 
+
+	# =====================================================
 	# GRID KARAKTER
+	# =====================================================
 
 	_grid = GridContainer.new()
 
@@ -208,7 +258,10 @@ func _build() -> void:
 
 	scroll.add_child(_grid)
 
+
+	# =====================================================
 	# BAGIAN KANAN
+	# =====================================================
 
 	var right := VBoxContainer.new()
 
@@ -219,7 +272,10 @@ func _build() -> void:
 
 	main.add_child(right)
 
+
+	# =====================================================
 	# SCROLL INFORMASI
+	# =====================================================
 
 	var info_scroll := ScrollContainer.new()
 
@@ -230,21 +286,33 @@ func _build() -> void:
 
 	right.add_child(info_scroll)
 
+
+	# =====================================================
 	# KARTU INFORMASI
+	# =====================================================
 
 	var card_root := Control.new()
 
 	card_root.custom_minimum_size = Vector2(380, 570)
+
 	card_root.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	card_root.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 	info_scroll.add_child(card_root)
 
+
+	# =====================================================
 	# BACKGROUND TEMPLATE
+	# =====================================================
 
 	var card_bg := TextureRect.new()
 
+	card_bg.name = "CharacterDetailTemplate"
+
 	if ResourceLoader.exists(INFO_TEMPLATE):
 		card_bg.texture = load(INFO_TEMPLATE)
+	else:
+		push_error("Gambar detail_card.png tidak ditemukan!")
 
 	card_bg.set_anchors_and_offsets_preset(
 		Control.PRESET_FULL_RECT
@@ -252,11 +320,18 @@ func _build() -> void:
 
 	card_bg.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	card_bg.stretch_mode = TextureRect.STRETCH_SCALE
+
 	card_bg.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# LAYER BACKGROUND
+	card_bg.z_index = 2
 
 	card_root.add_child(card_bg)
 
+
+	# =====================================================
 	# NAMA KARAKTER
+	# =====================================================
 
 	_info_name = Label.new()
 
@@ -271,14 +346,24 @@ func _build() -> void:
 
 	_info_name.add_theme_font_size_override("font_size", 23)
 	_info_name.add_theme_color_override("font_color", GOLD)
-	_info_name.add_theme_color_override("font_shadow_color", Color.BLACK)
+
+	_info_name.add_theme_color_override(
+		"font_shadow_color",
+		Color.BLACK
+	)
 
 	_info_name.add_theme_constant_override("shadow_offset_x", 2)
 	_info_name.add_theme_constant_override("shadow_offset_y", 2)
 
+	_info_name.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_info_name.z_index = 2
+
 	card_root.add_child(_info_name)
 
+
+	# =====================================================
 	# GAYA BERTARUNG DAN NEGARA
+	# =====================================================
 
 	_info_style = Label.new()
 
@@ -287,20 +372,36 @@ func _build() -> void:
 
 	_info_style.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_info_style.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
 	_info_style.autowrap_mode = TextServer.AUTOWRAP_OFF
 	_info_style.clip_text = true
+
 	_info_style.text_overrun_behavior = TextServer.OVERRUN_TRIM_ELLIPSIS
 
 	_info_style.add_theme_font_size_override("font_size", 10)
-	_info_style.add_theme_color_override("font_color", Color(0.95, 0.95, 0.95, 1.0))
-	_info_style.add_theme_color_override("font_shadow_color", Color.BLACK)
+
+	_info_style.add_theme_color_override(
+		"font_color",
+		Color(0.95, 0.95, 0.95, 1.0)
+	)
+
+	_info_style.add_theme_color_override(
+		"font_shadow_color",
+		Color.BLACK
+	)
+
 	_info_style.add_theme_constant_override("shadow_offset_x", 1)
 	_info_style.add_theme_constant_override("shadow_offset_y", 1)
+
+	_info_style.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	_info_style.z_index = 2
 
 	card_root.add_child(_info_style)
 
+
+	# =====================================================
 	# POTRET KARAKTER
+	# =====================================================
 
 	_info_portrait = TextureRect.new()
 
@@ -309,12 +410,19 @@ func _build() -> void:
 
 	_info_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_info_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+
 	_info_portrait.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+
 	_info_portrait.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_info_portrait.z_index = 2
 
 	card_root.add_child(_info_portrait)
 
+
+	# =====================================================
 	# BIO KARAKTER
+	# =====================================================
 
 	_info_bio = Label.new()
 
@@ -332,97 +440,177 @@ func _build() -> void:
 	_info_bio.add_theme_constant_override("line_spacing", 2)
 	_info_bio.add_theme_color_override("font_color", Color.WHITE)
 
+	_info_bio.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_info_bio.z_index = 2
+
 	card_root.add_child(_info_bio)
 
-	# STATISTIK
 
-	_hp_bar = _stat_bar(card_root, "HP", 424)
-	_dmg_bar = _stat_bar(card_root, "DMG", 452)
-	_spd_bar = _stat_bar(card_root, "SPD", 480)
+	# =====================================================
+	# LAYER STATISTIK
+	# =====================================================
+	# Progress berada di depan PNG agar tidak tertutup.
 
-	_hp_value = _stat_value(card_root, 427)
-	_dmg_value = _stat_value(card_root, 455)
-	_spd_value = _stat_value(card_root, 483)
+	_stat_layer = Control.new()
 
+	_stat_layer.name = "StatisticsLayer"
+
+	_stat_layer.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT
+	)
+
+	_stat_layer.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	_stat_layer.z_index = 0
+
+	card_root.add_child(_stat_layer)
+
+
+	# =====================================================
+	# PROGRESS HP, DMG, SPD
+	# =====================================================
+
+	_hp_bar = _stat_bar(
+		_stat_layer,
+		STAT_HP_Y
+	)
+
+	_dmg_bar = _stat_bar(
+		_stat_layer,
+		STAT_DMG_Y
+	)
+
+	_spd_bar = _stat_bar(
+		_stat_layer,
+		STAT_SPD_Y
+	)
+
+
+	# =====================================================
+	# LABEL PERSENTASE STATISTIK
+	# =====================================================
+
+	_hp_value = _stat_value(
+		_stat_layer,
+		STAT_HP_Y
+	)
+
+	_dmg_value = _stat_value(
+		_stat_layer,
+		STAT_DMG_Y
+	)
+
+	_spd_value = _stat_value(
+		_stat_layer,
+		STAT_SPD_Y
+	)
+
+
+	# =====================================================
 	# TOMBOL AKSI
+	# =====================================================
 
 	var btn_row := HBoxContainer.new()
 
 	btn_row.add_theme_constant_override("separation", 8)
+
 	btn_row.alignment = BoxContainer.ALIGNMENT_CENTER
 
 	right.add_child(btn_row)
 
-	# TOMBOL KEMBALI
 
-	var back := _make_image_button(BUTTON_BACK, Vector2(155, 82))
+	# =====================================================
+	# TOMBOL KEMBALI
+	# =====================================================
+
+	var back := _make_image_button(
+		BUTTON_BACK,
+		Vector2(155, 82)
+	)
+
 	back.pressed.connect(_on_back)
+
 	btn_row.add_child(back)
 
-	# TOMBOL UTAMA: gambarnya mengikuti tahap dan mode.
-	_start_btn = _make_image_button(BUTTON_START, Vector2(265, 82))
+
+	# =====================================================
+	# TOMBOL UTAMA
+	# =====================================================
+
+	_start_btn = _make_image_button(
+		BUTTON_START,
+		Vector2(265, 82)
+	)
+
 	_start_btn.disabled = true
+
 	_start_btn.pressed.connect(_on_start)
+
 	btn_row.add_child(_start_btn)
 
 	_rebuild_grid()
 
 
-func _make_image_button(path: String, minimum_size: Vector2) -> TextureButton:
+# =========================================================
+# MEMBUAT IMAGE BUTTON
+# =========================================================
+
+func _make_image_button(
+	path: String,
+	minimum_size: Vector2
+) -> TextureButton:
+
 	var button := TextureButton.new()
+
 	button.custom_minimum_size = minimum_size
+
 	button.ignore_texture_size = true
+
 	button.stretch_mode = TextureButton.STRETCH_KEEP_ASPECT_CENTERED
+
 	button.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	button.size_flags_vertical = Control.SIZE_SHRINK_CENTER
+
 	button.texture_filter = CanvasItem.TEXTURE_FILTER_LINEAR
+
 	button.texture_normal = load(path)
+
 	button.tooltip_text = ""
+
 	return button
 
 
 # =========================================================
-# MEMBUAT INDIKATOR STATISTIK
+# MEMBUAT BAR STATISTIK
 # =========================================================
 
 func _stat_bar(
 	parent: Control,
-	label: String,
 	y_position: float
 ) -> Panel:
 
-	var stat_label := Label.new()
-
-	stat_label.text = label
-
-	stat_label.position = Vector2(45, y_position - 3)
-	stat_label.size = Vector2(60, 20)
-
-	stat_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	stat_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-
-	stat_label.add_theme_font_size_override("font_size", 15)
-	stat_label.add_theme_color_override("font_color", GOLD)
-	stat_label.add_theme_color_override("font_shadow_color", Color.BLACK)
-
-	stat_label.add_theme_constant_override("shadow_offset_x", 1)
-	stat_label.add_theme_constant_override("shadow_offset_y", 1)
-
-	stat_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
-
-	parent.add_child(stat_label)
-
 	var fill := Panel.new()
 
-	fill.position = Vector2(125, y_position + 3)
-	fill.size = Vector2(0, 16)
+	fill.position = Vector2(
+		STAT_BAR_X,
+		y_position
+	)
 
+	fill.size = Vector2(
+		0,
+		STAT_BAR_HEIGHT
+	)
+
+	fill.z_index = 0
 	fill.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	fill.visible = false
 
 	var style := StyleBoxFlat.new()
 
-	style.bg_color = Color(1.0, 0.68, 0.05, 1.0)
+	style.bg_color = STAT_BAR_COLOR
 	style.set_corner_radius_all(5)
+	style.set_content_margin_all(0)
 
 	fill.add_theme_stylebox_override("panel", style)
 
@@ -430,9 +618,8 @@ func _stat_bar(
 
 	return fill
 
-
 # =========================================================
-# MEMBUAT ANGKA STATISTIK
+# LABEL PERSENTASE STATISTIK
 # =========================================================
 
 func _stat_value(
@@ -442,23 +629,52 @@ func _stat_value(
 
 	var value_label := Label.new()
 
-	value_label.text = "0"
+	value_label.text = "0%"
+
 	value_label.visible = false
 
-	value_label.position = Vector2(300, y_position - 3)
-	value_label.size = Vector2(32, 18)
+	# POSISI LABEL DI TENGAH SLOT
+
+	value_label.position = Vector2(
+	STAT_BAR_X,
+	y_position
+	)
+
+	value_label.size = Vector2(
+		STAT_BAR_WIDTH,
+		STAT_BAR_HEIGHT
+	)
 
 	value_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	value_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
-	value_label.add_theme_font_size_override("font_size", 10)
-	value_label.add_theme_color_override("font_color", Color.WHITE)
-	value_label.add_theme_color_override("font_shadow_color", Color.BLACK)
+	value_label.add_theme_font_size_override(
+		"font_size",
+		10
+	)
 
-	value_label.add_theme_constant_override("shadow_offset_x", 1)
-	value_label.add_theme_constant_override("shadow_offset_y", 1)
+	value_label.add_theme_color_override(
+		"font_color",
+		Color.WHITE
+	)
+
+	# OUTLINE AGAR ANGKA TETAP TERBACA
+
+	value_label.add_theme_color_override(
+		"font_outline_color",
+		Color.BLACK
+	)
+
+	value_label.add_theme_constant_override(
+		"outline_size",
+		3
+	)
 
 	value_label.mouse_filter = Control.MOUSE_FILTER_IGNORE
+
+	# LABEL DI DEPAN PROGRESS
+
+	value_label.z_index = 1
 
 	parent.add_child(value_label)
 
@@ -476,15 +692,48 @@ func _set_stat_value(
 	max_value: float
 ) -> void:
 
-	var percentage := clampf(
-		value / max_value,
-		0.0,
-		1.0
+	var percentage := 0.0
+
+	if max_value > 0.0:
+
+		percentage = clampf(
+			value / max_value,
+			0.0,
+			1.0
+		)
+
+
+	# =====================================================
+	# MENGATUR LEBAR PROGRESS
+	# =====================================================
+
+	bar.size = Vector2(
+		STAT_BAR_WIDTH * percentage,
+		STAT_BAR_HEIGHT
 	)
 
-	bar.size.x = 220.0 * percentage
 
-	value_label.text = str(int(value))
+	# =====================================================
+	# MENAMPILKAN PROGRESS
+	# =====================================================
+
+	bar.visible = percentage > 0.0
+
+
+	# =====================================================
+	# MENGATUR ANGKA PERSENTASE
+	# =====================================================
+
+	var percentage_number := roundi(
+		percentage * 100.0
+	)
+
+	value_label.text = "%d%%" % percentage_number
+
+	value_label.visible = (
+		SHOW_STAT_PERCENTAGE
+		and percentage > 0.0
+	)
 
 
 # =========================================================
@@ -504,6 +753,7 @@ func _char_data(char_id: String):
 	var data = load(path)
 
 	if data == null:
+
 		push_error("GAGAL LOAD DATA: " + char_id)
 
 	return data
@@ -520,10 +770,15 @@ func _set_character_name(char_name: String) -> void:
 	var font_size := 23
 
 	if char_name.length() > 17:
+
 		font_size = 17
+
 	elif char_name.length() > 14:
+
 		font_size = 19
+
 	elif char_name.length() > 11:
+
 		font_size = 21
 
 	_info_name.add_theme_font_size_override(
@@ -539,42 +794,83 @@ func _set_character_name(char_name: String) -> void:
 func _rebuild_grid() -> void:
 
 	for c in _grid.get_children():
+
+		_grid.remove_child(c)
+
 		c.queue_free()
 
 	_cells.clear()
 
 	_selected = ""
+
 	_start_btn.disabled = true
 
+
+	# =====================================================
 	# RESET INFORMASI
+	# =====================================================
 
 	_info_portrait.texture = null
 
-	_info_name.text = "Pilih karakter"
+	_set_character_name("Pilih karakter")
+
 	_info_style.text = ""
+
 	_info_bio.text = "Pilih karakter untuk melihat informasinya."
 
+
+	# =====================================================
 	# RESET STATISTIK
+	# =====================================================
 
-	_set_stat_value(_hp_bar, _hp_value, 0, 200)
-	_set_stat_value(_dmg_bar, _dmg_value, 0, 2)
-	_set_stat_value(_spd_bar, _spd_value, 0, 2)
+	_set_stat_value(
+		_hp_bar,
+		_hp_value,
+		0.0,
+		MAX_HP
+	)
 
+	_set_stat_value(
+		_dmg_bar,
+		_dmg_value,
+		0.0,
+		MAX_DMG
+	)
+
+	_set_stat_value(
+		_spd_bar,
+		_spd_value,
+		0.0,
+		MAX_SPD
+	)
+
+
+	# =====================================================
 	# TOMBOL SESUAI MODE
+	# =====================================================
 
 	if _step == 1:
 
 		_start_btn.texture_normal = load(
-			BUTTON_START if GameSession.mode == GameSession.Mode.STORY else BUTTON_CONTINUE
+			BUTTON_START if GameSession.mode == GameSession.Mode.STORY
+			else BUTTON_CONTINUE
 		)
 
 	else:
 
 		_start_btn.texture_normal = load(BUTTON_FIGHT)
 
+
+	# =====================================================
+	# PROGRESS MANAGER
+	# =====================================================
+
 	var pm = get_node_or_null("/root/ProgressManager")
 
-	# KEDUA TAHAP SELALU MENAMPILKAN SEMUA KARAKTER
+
+	# =====================================================
+	# TAMPILKAN SEMUA KARAKTER
+	# =====================================================
 
 	var character_list: Array[String] = ALL_CHARACTERS
 
@@ -587,7 +883,11 @@ func _rebuild_grid() -> void:
 
 		_add_character_card(char_id, pm)
 
-	print("JUMLAH CARD BERHASIL DIBUAT: ", _grid.get_child_count())
+	print(
+		"JUMLAH CARD BERHASIL DIBUAT: ",
+		_grid.get_child_count()
+	)
+
 	print("===================================")
 
 
@@ -595,15 +895,22 @@ func _rebuild_grid() -> void:
 # MEMBUAT CARD KARAKTER
 # =========================================================
 
-func _add_character_card(char_id: String, pm) -> void:
+func _add_character_card(
+	char_id: String,
+	pm
+) -> void:
 
 	var cd = _char_data(char_id)
 
 	if cd == null:
+
 		return
 
+
+	# =====================================================
 	# FREE BATTLE: SEMUA KARAKTER TERBUKA
-	# STORY: SEMUA TAMPIL, TETAPI MENGIKUTI SISTEM UNLOCK
+	# STORY: MENGIKUTI SISTEM UNLOCK
+	# =====================================================
 
 	var unlocked: bool = true
 
@@ -612,9 +919,13 @@ func _add_character_card(char_id: String, pm) -> void:
 		unlocked = false
 
 		if pm != null:
+
 			unlocked = pm.is_char_unlocked(char_id)
+
 		else:
+
 			push_error("ProgressManager tidak ditemukan!")
+
 
 	print(
 		"Karakter: ", char_id,
@@ -622,11 +933,17 @@ func _add_character_card(char_id: String, pm) -> void:
 		" | Terbuka: ", unlocked
 	)
 
+
+	# =====================================================
+	# MEMBUAT CARD
+	# =====================================================
+
 	var card = CHARACTER_CARD_SCENE.instantiate()
 
 	_grid.add_child(card)
 
 	card.custom_minimum_size = Vector2(170, 255)
+
 	card.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 
 	card.setup(
@@ -647,20 +964,39 @@ func _add_character_card(char_id: String, pm) -> void:
 func _on_pick(char_id: String) -> void:
 
 	if not _cells.has(char_id):
+
 		return
 
 	var pm = get_node_or_null("/root/ProgressManager")
 
+
+	# =====================================================
 	# VALIDASI UNLOCK STORY MODE
+	# =====================================================
 
 	if GameSession.mode == GameSession.Mode.STORY:
 
 		if pm == null:
+
 			return
 
 		if not pm.is_char_unlocked(char_id):
+
 			print("Karakter masih terkunci: ", char_id)
+
 			return
+
+
+	# =====================================================
+	# AMBIL DATA KARAKTER
+	# =====================================================
+
+	var cd = _char_data(char_id)
+
+	if cd == null:
+
+		return
+
 
 	Audio.play_sfx("ui_click", -6.0)
 
@@ -668,53 +1004,81 @@ func _on_pick(char_id: String) -> void:
 
 	_start_btn.disabled = false
 
+
+	# =====================================================
 	# HIGHLIGHT CARD
+	# =====================================================
 
 	for cid in _cells:
 
 		var card = _cells[cid]
 
 		if card.has_method("set_selected"):
+
 			card.set_selected(cid == char_id)
 
-	var cd = _char_data(char_id)
 
-	if cd == null:
-		return
-
+	# =====================================================
 	# POTRET
+	# =====================================================
 
 	var portrait_path := "res://assets/ui/portraits/%s.png" % char_id
 
 	if ResourceLoader.exists(portrait_path):
+
 		_info_portrait.texture = load(portrait_path)
+
 	else:
+
 		_info_portrait.texture = null
 
-	# NAMA
 
-	var char_name := String(cd.get("display_name"))
+	# =====================================================
+	# NAMA KARAKTER
+	# =====================================================
+
+	var char_name := String(
+		cd.get("display_name")
+	)
 
 	_set_character_name(char_name)
 
+
+	# =====================================================
 	# GAYA BERTARUNG DAN NEGARA
+	# =====================================================
 
 	_info_style.text = "%s · %s" % [
 		String(cd.get("style")),
 		String(cd.get("country"))
 	]
-	var style_font_size := 10
-	if _info_style.text.length() > 30:
-		style_font_size = 9
-	elif _info_style.text.length() > 24:
-		style_font_size = 10
-	_info_style.add_theme_font_size_override("font_size", style_font_size)
 
-	# BIO
+	var style_font_size := 10
+
+	if _info_style.text.length() > 30:
+
+		style_font_size = 9
+
+	elif _info_style.text.length() > 24:
+
+		style_font_size = 10
+
+	_info_style.add_theme_font_size_override(
+		"font_size",
+		style_font_size
+	)
+
+
+	# =====================================================
+	# BIO KARAKTER
+	# =====================================================
 
 	_info_bio.text = String(cd.get("bio"))
 
-	# HP
+
+	# =====================================================
+	# STATISTIK HP
+	# =====================================================
 
 	var hp := float(cd.get("hp"))
 
@@ -722,10 +1086,13 @@ func _on_pick(char_id: String) -> void:
 		_hp_bar,
 		_hp_value,
 		hp,
-		200.0
+		MAX_HP
 	)
 
-	# DMG
+
+	# =====================================================
+	# STATISTIK DMG
+	# =====================================================
 
 	var dmg := float(cd.get("dmg"))
 
@@ -733,10 +1100,13 @@ func _on_pick(char_id: String) -> void:
 		_dmg_bar,
 		_dmg_value,
 		dmg,
-		2.0
+		MAX_DMG
 	)
 
-	# SPD
+
+	# =====================================================
+	# STATISTIK SPD
+	# =====================================================
 
 	var spd := float(cd.get("spd"))
 
@@ -744,8 +1114,20 @@ func _on_pick(char_id: String) -> void:
 		_spd_bar,
 		_spd_value,
 		spd,
-		2.0
+		MAX_SPD
 	)
+
+
+	# =====================================================
+	# DEBUG STATISTIK
+	# =====================================================
+
+	print("========== STATISTIK KARAKTER ==========")
+	print("KARAKTER: ", char_name)
+	print("HP: ", hp)
+	print("DMG: ", dmg)
+	print("SPD: ", spd)
+	print("========================================")
 
 
 # =========================================================
@@ -755,28 +1137,43 @@ func _on_pick(char_id: String) -> void:
 func _on_start() -> void:
 
 	if _selected == "":
+
 		return
 
 	Audio.play_sfx("ui_select", -2.0)
 
+
+	# =====================================================
 	# VALIDASI ULANG STORY MODE
+	# =====================================================
 
 	if GameSession.mode == GameSession.Mode.STORY:
 
 		var pm = get_node_or_null("/root/ProgressManager")
 
 		if pm == null:
+
 			push_error("ProgressManager tidak ditemukan!")
+
 			return
 
 		if not pm.is_char_unlocked(_selected):
+
 			push_warning("Karakter belum terbuka!")
+
 			return
+
+
+	# =====================================================
+	# PEMILIHAN KARAKTER PEMAIN
+	# =====================================================
 
 	if _step == 1:
 
 		GameSession.player_id = _selected
+
 		GameState.p1_character = _selected
+
 
 		# STORY MODE LANGSUNG KE ARENA
 
@@ -784,16 +1181,24 @@ func _on_start() -> void:
 
 			_go_arena()
 
+
 		# FREE BATTLE MEMILIH LAWAN
 
 		else:
 
 			_step = 2
+
 			_rebuild_grid()
+
+
+	# =====================================================
+	# PEMILIHAN KARAKTER LAWAN
+	# =====================================================
 
 	else:
 
 		GameSession.opponent_id = _selected
+
 		GameState.p2_character = _selected
 
 		GameSession.arena_id = ""
@@ -808,7 +1213,7 @@ func _on_start() -> void:
 func _go_arena() -> void:
 
 	SceneManager.change_scene(
-        "res://arenas/arena_test.tscn"
+		"res://arenas/arena_test.tscn"
 	)
 
 
@@ -820,22 +1225,33 @@ func _on_back() -> void:
 
 	Audio.play_sfx("ui_click", -6.0)
 
+
+	# =====================================================
 	# KEMBALI KE PEMILIHAN KARAKTER PEMAIN
+	# =====================================================
 
 	if _step == 2:
 
 		_step = 1
-		_selected = GameSession.player_id
+
+		var previous_player: String = GameSession.player_id
+
 		GameSession.opponent_id = ""
+
 		GameState.p2_character = "shinobi"
 
 		_rebuild_grid()
-		if _selected != "" and _cells.has(_selected):
-			_on_pick(_selected)
+
+		if previous_player != "" and _cells.has(previous_player):
+
+			_on_pick(previous_player)
 
 		return
 
+
+	# =====================================================
 	# KEMBALI KE HALAMAN SEBELUMNYA
+	# =====================================================
 
 	if GameSession.mode == GameSession.Mode.STORY:
 
@@ -846,5 +1262,5 @@ func _on_back() -> void:
 	else:
 
 		SceneManager.change_scene(
-            "res://scenes/main_menu/menu.tscn"
+			"res://scenes/main_menu/menu.tscn"
 		)
