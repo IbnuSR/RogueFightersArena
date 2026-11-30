@@ -1,0 +1,57 @@
+# ============================================================
+# 9Router Skills (OpenAI-compatible AI gateway)
+# -------------------------------------------------------------
+# Gateway lokal di http://localhost:20128 — satu URL, banyak provider,
+# auto-fallback. Tidak butuh boilerplate per-provider.
+#
+# 8 skill terpasang di:
+#   C:\Users\MyBook SAGA 10\.cline\skills\9router\
+#     ├── 9router\SKILL.md            (setup + indeks semua capability)
+#     ├── 9router-chat\SKILL.md       (POST /v1/chat/completions, /v1/messages)
+#     ├── 9router-image\SKILL.md      (POST /v1/images/generations)
+#     ├── 9router-tts\SKILL.md        (POST /v1/audio/speech)
+#     ├── 9router-stt\SKILL.md        (POST /v1/audio/transcriptions)
+#     ├── 9router-embeddings\SKILL.md (POST /v1/embeddings)
+#     ├── 9router-web-search\SKILL.md (POST /v1/search)
+#     └── 9router-web-fetch\SKILL.md  (POST /v1/web/fetch)
+#
+# Helper satu-pintu:
+#   powershell -File "C:\Users\MyBook SAGA 10\.cline\skills\9router\nine_router.ps1" <cmd>
+#
+# Env (opsional di environment ini; tanpa key pun jalan):
+#   NINEROUTER_URL=http://localhost:20128
+#   NINEROUTER_KEY=sk-...
+#
+# Model (cuplikan; lengkap di /v1/models):
+#   agnes/agnes-3.0-flash, agnes/agnes-2.5-flash,
+#   cl/anthropic/claude-sonnet-5.5, cl/openai/gpt-4o, cl/google/gemini-4-argon,
+#   cl/deepseek/deepseek-chat-v3-0324, cl/meta-llama/llama-3.3-70b-instruct,
+#   combo: p, pp, g, cx/gpt-5.6-luna, cl/openrouter/auto,
+#   gratis: kc/openrouter/free, oc/*-free, cl/@preset/cline-*-r1
+#
+# Contoh cepat di PowerShell:
+#   $h = "http://localhost:20128"
+#   Invoke-RestMethod $h/api/health
+#   (Invoke-RestMethod $h/v1/models).data.id
+#   $b = '{"model":"agnes/agnes-3.0-flash","messages":[{"role":"user","content":"halo"}],"stream":false}'
+#   Invoke-RestMethod -Method Post -Uri $h/v1/chat/completions -Body $b -ContentType application/json
+# ============================================================
+
+# ------------------------------------------------------------
+# STATUS CAPABILITY DI SERVER INI (http://localhost:20128)
+# Konektifitas dicoba 11/2026; refresh dengan:
+#   powershell -File "C:\Users\MyBook SAGA 10\.cline\skills\9router\nine_router.ps1" models
+# ------------------------------------------------------------
+# - chat        : SIAP  (530 model, termasuk agnes/agnes-3.0-flash, cl/anthropic/claude-sonnet-5.5,
+#                  cl/openai/gpt-4o, cl/google/gemini-4-argon, cl/deepseek/..., combo p/pp/g)
+# - embedding   : SIAP  (12 model: openai text-embedding-3-small/large/ada-002 dkk)
+# - image       : SIAP  (18 model: DALL-E, FLUX, MiniMax, SDWebUI dkk)
+# - tts         : SIAP  (6 model: OpenAI/ElevenLabs/Edge/Google/Deepgram)
+# - stt         : SIAP  (3 model: Whisper/Groq/Deepgram)
+# - web-search  : provider ada (glm/search) tapi 400 -> connect dulu API key-nya di dashboard
+# - web-fetch   : belum ada provider (0 model) -> connect Firecrawl/Jina/Tavily di dashboard
+# - image-to-text : belum ada provider (0 model)
+#
+# Key API (dibutuhkan utk POST; /v1/models tanpa key tetap jalan):
+#   C:\Users\MyBook SAGA 10\.cline\9router_key.txt  (sudah diisi; jangan commit file ini ke git)
+# ============================================================
