@@ -15,3 +15,8 @@ __pycache__/
 
 # Kerja-area sementara (scratch) — jangan commit
 scratch/
+
+# Skill AI lokal per-machine (9Router dsb.) — jangan commit ke repo
+.clinerules
+9router_key.txt
+.cline/
