@@ -28,72 +28,151 @@ const CHAPTER_LOCKED = [
 
 
 # ==================================
-# LOKASI SCENE
+# LOKASI SCENE MAIN MENU
 # ==================================
 
 @export_file("*.tscn") var main_menu_scene: String = "res://scenes/main_menu/menu.tscn"
 
-const STAGE_SELECT_SCENE := "res://scenes/main_menu/pilih_chapter/chapter1/chapter1.tscn"
+
+# ==================================
+# LOKASI SCENE SETIAP CHAPTER
+# ==================================
+
+const CHAPTER_SCENES: Dictionary = {
+
+	"ch1": "res://scenes/main_menu/pilih_chapter/chapter1/chapter1.tscn",
+
+	"ch2": "res://scenes/main_menu/pilih_chapter/chapter2/chapter2.tscn",
+
+	"ch3": "res://scenes/main_menu/pilih_chapter/chapter3/chapter3.tscn",
+
+	"ch4": "res://scenes/main_menu/pilih_chapter/chapter4/chapter4.tscn"
+}
+
+
+# ==================================
+# NAMA SETIAP CHAPTER
+# ==================================
+
+const CHAPTER_NAMES: Dictionary = {
+	"ch1": "Dermaga",
+	"ch2": "Lorong Neon",
+	"ch3": "Dojo Bayangan",
+	"ch4": "Menara Vogs"
+}
 
 
 # ==================================
 # VARIABEL
 # ==================================
 
-var sedang_diklik = false
+var sedang_diklik: bool = false
+
+var chapter_cards: Array[TextureButton] = []
 
 
 # ==================================
 # READY
 # ==================================
 
-func _ready():
-	# Musik Main Menu hanya untuk scene menu utama, bukan layar pilih chapter.
+func _ready() -> void:
+
+	# HENTIKAN MUSIK MAIN MENU
+
 	Audio.stop_music()
+
 	GameSession.mode = GameSession.Mode.STORY
+
 	print("MODE SAAT PILIH CHAPTER: ", GameSession.mode)
-	
-	# Atur titik tengah animasi card
-	card_dermaga.pivot_offset = card_dermaga.size / 2
-	card_neon.pivot_offset = card_neon.size / 2
-	card_dojo.pivot_offset = card_dojo.size / 2
-	card_menara.pivot_offset = card_menara.size / 2
 
-	button_kembali.pivot_offset = button_kembali.size / 2
 
-	# Hubungkan card
-	card_dermaga.pressed.connect(func():
-		animasi_card(card_dermaga, "Dermaga")
+	# ==================================
+	# DAFTAR CARD CHAPTER
+	# ==================================
+
+	chapter_cards = [
+		card_dermaga,
+		card_neon,
+		card_dojo,
+		card_menara
+	]
+
+
+	# ==================================
+	# ATUR TITIK TENGAH CARD
+	# ==================================
+
+	for card in chapter_cards:
+
+		card.pivot_offset = card.size / 2.0
+
+	button_kembali.pivot_offset = (
+		button_kembali.size / 2.0
 	)
 
-	card_neon.pressed.connect(func():
-		animasi_card(card_neon, "Lorong Neon")
+
+	# ==================================
+	# HUBUNGKAN TOMBOL CHAPTER
+	# ==================================
+
+	card_dermaga.pressed.connect(
+		animasi_card.bind(card_dermaga, "ch1")
 	)
 
-	card_dojo.pressed.connect(func():
-		animasi_card(card_dojo, "Dojo Bayangan")
+	card_neon.pressed.connect(
+		animasi_card.bind(card_neon, "ch2")
 	)
 
-	card_menara.pressed.connect(func():
-		animasi_card(card_menara, "Menara Vogs")
+	card_dojo.pressed.connect(
+		animasi_card.bind(card_dojo, "ch3")
 	)
 
-	# Efek interaksi semua tombol chapter
-	for card in [card_dermaga, card_neon, card_dojo, card_menara, button_kembali]:
+	card_menara.pressed.connect(
+		animasi_card.bind(card_menara, "ch4")
+	)
+
+
+	# ==================================
+	# EFEK INTERAKSI TOMBOL
+	# ==================================
+
+	for card in chapter_cards:
+
 		UIButtonEffects.apply(card)
 
-	# Hubungkan tombol kembali
-	button_kembali.pressed.connect(animasi_kembali)
+	UIButtonEffects.apply(button_kembali)
 
-	# Animasi floating
+
+	# ==================================
+	# TOMBOL KEMBALI
+	# ==================================
+
+	button_kembali.pressed.connect(
+		animasi_kembali
+	)
+
+
+	# ==================================
+	# ANIMASI FLOATING
+	# ==================================
+
 	animasi_floating(card_dermaga, 0.0)
+
 	animasi_floating(card_neon, 0.3)
+
 	animasi_floating(card_dojo, 0.6)
+
 	animasi_floating(card_menara, 0.9)
 
-	# Perbarui gambar dan status chapter setelah autoload selesai dimuat.
+
+	# ==================================
+	# UPDATE STATUS CHAPTER
+	# ==================================
+
 	update_chapter_cards()
+
 	await get_tree().process_frame
+
 	update_chapter_cards()
 
 
@@ -101,52 +180,83 @@ func _ready():
 # UPDATE STATUS CHAPTER
 # ==================================
 
-func update_chapter_cards():
+func update_chapter_cards() -> void:
 
-	var cards = [
-		card_dermaga,
-		card_neon,
-		card_dojo,
-		card_menara
-	]
+	for i in range(chapter_cards.size()):
 
-	for i in range(cards.size()):
+		var chapter_number := i + 1
 
-		var chapter_number = i + 1
-
-		# Cek status chapter
-		var terbuka = ProgressManager.is_chapter_unlocked(
-			chapter_number
+		var terbuka: bool = (
+			ProgressManager.is_chapter_unlocked(
+				chapter_number
+			)
 		)
 
-		_set_chapter_card_state(cards[i], i, terbuka)
+		_set_chapter_card_state(
+			chapter_cards[i],
+			i,
+			terbuka
+		)
+
+		print(
+			"CHAPTER ",
+			chapter_number,
+			" | TERBUKA: ",
+			terbuka
+		)
 
 
-func _set_chapter_card_state(card: TextureButton, index: int, terbuka: bool) -> void:
-	var texture: Texture2D = CHAPTER_NORMAL[index] if terbuka else CHAPTER_LOCKED[index]
-	if texture == null:
-		return
-	# Set semua state ke gambar yang sesuai sebelum mengubah disabled.
-	# TextureButton dapat mempertahankan cache state sebelumnya.
-	card.texture_normal = texture
-	card.texture_hover = texture
-	card.texture_pressed = texture
-	card.texture_disabled = texture
+# ==================================
+# MENGATUR GAMBAR DAN STATUS CARD
+# ==================================
+
+func _set_chapter_card_state(
+	card: TextureButton,
+	index: int,
+	terbuka: bool
+) -> void:
+
+	var texture: Texture2D = (
+		CHAPTER_NORMAL[index]
+		if terbuka
+		else CHAPTER_LOCKED[index]
+	)
+
+	if texture != null:
+
+		card.texture_normal = texture
+
+		card.texture_hover = texture
+
+		card.texture_pressed = texture
+
+		card.texture_disabled = texture
+
 	card.self_modulate = Color.WHITE
-	card.disabled = not terbuka
+
+	card.disabled = (
+		not terbuka
+		or sedang_diklik
+	)
 
 
 # ==================================
 # ANIMASI FLOATING CARD
 # ==================================
 
-func animasi_floating(card: TextureButton, delay: float):
+func animasi_floating(
+	card: TextureButton,
+	delay: float
+) -> void:
 
-	var posisi_awal = card.position
+	var posisi_awal := card.position
 
-	var tween = create_tween()
+	var tween := create_tween()
+
 	tween.set_loops()
+
 	tween.set_trans(Tween.TRANS_SINE)
+
 	tween.set_ease(Tween.EASE_IN_OUT)
 
 	tween.tween_interval(delay)
@@ -170,21 +280,95 @@ func animasi_floating(card: TextureButton, delay: float):
 # ANIMASI CARD SAAT DITEKAN
 # ==================================
 
-func animasi_card(card: TextureButton, nama_chapter: String):
+func animasi_card(
+	card: TextureButton,
+	chapter_id: String
+) -> void:
 
 	if sedang_diklik:
 		return
 
+
+	# ==================================
+	# VALIDASI CHAPTER ID
+	# ==================================
+
+	if not CHAPTER_SCENES.has(chapter_id):
+
+		push_warning(
+			"Chapter tidak ditemukan: "
+			+ chapter_id
+		)
+
+		return
+
+
+	# ==================================
+	# CEK STATUS UNLOCK
+	# ==================================
+
+	var chapter_number := (
+		ProgressManager.get_chapter_number(
+			chapter_id
+		)
+	)
+
+	if not ProgressManager.is_chapter_unlocked(
+		chapter_number
+	):
+
+		print(
+			"Chapter masih terkunci: ",
+			chapter_id
+		)
+
+		return
+
+
+	# ==================================
+	# AMBIL SCENE SESUAI CHAPTER
+	# ==================================
+
+	var target_scene: String = (
+		CHAPTER_SCENES[chapter_id]
+	)
+
+
+	# ==================================
+	# CEK APAKAH SCENE SUDAH TERSEDIA
+	# ==================================
+
+	if not ResourceLoader.exists(target_scene):
+
+		push_warning(
+			"Scene chapter belum tersedia: "
+			+ target_scene
+		)
+
+		return
+
+
+	# ==================================
+	# NONAKTIFKAN SEMUA TOMBOL
+	# ==================================
+
 	sedang_diklik = true
 
-	# Nonaktifkan semua card sementara
 	update_card_input(false)
 
-	var tween = create_tween()
+	button_kembali.disabled = true
+
+
+	# ==================================
+	# ANIMASI CARD DIPILIH
+	# ==================================
+
+	var tween := create_tween()
+
 	tween.set_trans(Tween.TRANS_BACK)
+
 	tween.set_ease(Tween.EASE_OUT)
 
-	# Card membesar
 	tween.tween_property(
 		card,
 		"scale",
@@ -192,7 +376,6 @@ func animasi_card(card: TextureButton, nama_chapter: String):
 		0.15
 	)
 
-	# Kembali ke ukuran semula
 	tween.tween_property(
 		card,
 		"scale",
@@ -202,69 +385,106 @@ func animasi_card(card: TextureButton, nama_chapter: String):
 
 	await tween.finished
 
-	print("Chapter dipilih: ", nama_chapter)
 
-	var chapter_id := ""
-	if card == card_dermaga:
-		chapter_id = "ch1"
-	elif card == card_neon:
-		chapter_id = "ch2"
-	elif card == card_dojo:
-		chapter_id = "ch3"
-	elif card == card_menara:
-		chapter_id = "ch4"
-	if chapter_id != "":
-		GameSession.reset()
-		GameSession.mode = GameSession.Mode.STORY
-		GameSession.chapter_id = chapter_id
-		GameSession.arena_id = chapter_id
-		GameSession.stage_index = 0
-		await transisi_ke_chapter(STAGE_SELECT_SCENE)
-		return
+	# ==================================
+	# SIMPAN DATA CHAPTER
+	# ==================================
 
-	sedang_diklik = false
-	update_chapter_cards()
+	GameSession.reset()
+
+	GameSession.mode = GameSession.Mode.STORY
+
+	GameSession.chapter_id = chapter_id
+
+	GameSession.arena_id = chapter_id
+
+	GameSession.stage_index = 0
+
+
+	# ==================================
+	# DEBUG
+	# ==================================
+
+	print("===================================")
+
+	print(
+		"CHAPTER DIPILIH: ",
+		CHAPTER_NAMES[chapter_id]
+	)
+
+	print(
+		"CHAPTER ID: ",
+		GameSession.chapter_id
+	)
+
+	print(
+		"ARENA ID: ",
+		GameSession.arena_id
+	)
+
+	print(
+		"TARGET SCENE: ",
+		target_scene
+	)
+
+	print("===================================")
+
+
+	# ==================================
+	# PINDAH KE SCENE CHAPTER
+	# ==================================
+
+	transisi_ke_chapter(target_scene)
 
 
 # ==================================
 # AKTIF / NONAKTIF CARD
 # ==================================
 
-func update_card_input(aktif: bool):
+func update_card_input(
+	aktif: bool
+) -> void:
 
-	var cards = [
-		card_dermaga,
-		card_neon,
-		card_dojo,
-		card_menara
-	]
+	for i in range(chapter_cards.size()):
 
-	for i in range(cards.size()):
+		var terbuka: bool = (
+			ProgressManager.is_chapter_unlocked(
+				i + 1
+			)
+		)
 
-		var terbuka = ProgressManager.is_chapter_unlocked(i + 1)
-
-		cards[i].disabled = not aktif or not terbuka
+		chapter_cards[i].disabled = (
+			not aktif
+			or not terbuka
+		)
 
 
 # ==================================
 # ANIMASI TOMBOL KEMBALI
 # ==================================
 
-func animasi_kembali():
+func animasi_kembali() -> void:
 
 	if sedang_diklik:
 		return
 
 	sedang_diklik = true
+
 	button_kembali.disabled = true
 
 	update_card_input(false)
 
-	var tween = create_tween()
+
+	# ==================================
+	# ANIMASI TOMBOL
+	# ==================================
+
+	var tween := create_tween()
+
 	tween.set_trans(Tween.TRANS_BACK)
+
 	tween.set_ease(Tween.EASE_OUT)
 
-	# Tombol membesar
 	tween.tween_property(
 		button_kembali,
 		"scale",
@@ -272,7 +492,6 @@ func animasi_kembali():
 		0.15
 	)
 
-	# Kembali ke ukuran normal
 	tween.tween_property(
 		button_kembali,
 		"scale",
@@ -282,20 +501,31 @@ func animasi_kembali():
 
 	await tween.finished
 
-	await transisi_ke_menu(main_menu_scene)
+
+	# ==================================
+	# KEMBALI KE MAIN MENU
+	# ==================================
+
+	transisi_ke_menu(main_menu_scene)
 
 
 # ==================================
 # TRANSISI KE MAIN MENU
 # ==================================
 
-func transisi_ke_menu(main_menu_scene: String) -> void:
-	SceneManager.change_scene(main_menu_scene)
+func transisi_ke_menu(
+	target_scene: String
+) -> void:
+
+	SceneManager.change_scene(target_scene)
 
 
 # ==================================
 # TRANSISI KE CHAPTER
 # ==================================
 
-func transisi_ke_chapter(target_scene: String) -> void:
+func transisi_ke_chapter(
+	target_scene: String
+) -> void:
+
 	SceneManager.change_scene(target_scene)

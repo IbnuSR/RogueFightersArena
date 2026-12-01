@@ -33,6 +33,23 @@ const IMG_LOSE := "res://assets/image/round/musuh_menang.png"
 
 const IMG_UNLOCK := "res://assets/image/round/karakter_terbuka.png"
 
+# ==========================================
+# GAMBAR STAGE SELESAI
+# ==========================================
+
+const IMG_STAGE_COMPLETE := "res://assets/image/round/stage%d.png"
+
+# UKURAN MAKSIMUM POPUP STAGE
+
+const STAGE_POPUP_SIZE := Vector2(900, 510)
+
+# POSISI POPUP
+
+const STAGE_POPUP_OFFSET := Vector2(0, 0)
+
+# WARNA BACKGROUND GELAP
+
+const STAGE_OVERLAY_COLOR := Color(0, 0, 0, 0.75)
 
 # ==========================================
 # UKURAN GAMBAR COUNTDOWN
@@ -179,6 +196,21 @@ var _story_chapter_done: bool = false
 
 var countdown_image: TextureRect
 
+
+# ==========================================
+# POPUP STAGE SELESAI
+# ==========================================
+
+var _stage_layer: CanvasLayer
+var _stage_popup: Control
+
+var _stage_template: TextureRect
+
+var _stage_restart_button: Button
+var _stage_select_button: Button
+
+var _stage_popup_active: bool = false
+
 # ==========================================
 # POPUP KARAKTER BARU
 # ==========================================
@@ -191,6 +223,7 @@ var _unlock_name: Label
 var _unlock_button: Button
 
 var _unlock_popup_active: bool = false
+var _pending_chapter_complete: bool = false
 
 
 # ==========================================
@@ -757,7 +790,7 @@ func _process(delta: float) -> void:
 
 func _unhandled_input(event: InputEvent) -> void:
 
-	# BLOKIR INPUT LAIN SAAT POPUP TERBUKA
+	# BLOKIR INPUT SAAT POPUP KARAKTER
 
 	if _unlock_popup_active:
 
@@ -765,7 +798,33 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		return
 
-	# KODE LAMA TETAP DILANJUTKAN
+
+	# ======================================
+	# INPUT POPUP STAGE SELESAI
+	# ======================================
+
+	if _stage_popup_active:
+
+		if event is InputEventKey:
+
+			if event.pressed and not event.echo:
+
+				if event.keycode == KEY_R:
+
+					_on_stage_restart()
+
+				elif event.keycode == KEY_M:
+
+					_on_stage_select()
+
+		get_viewport().set_input_as_handled()
+
+		return
+
+
+	# ======================================
+	# PAUSE
+	# ======================================
 
 	if (
 		event.is_action_pressed("pause")
@@ -779,15 +838,23 @@ func _unhandled_input(event: InputEvent) -> void:
 
 		return
 
-	if match_over and event is InputEventKey and event.pressed and not event.echo:
 
-		if event.keycode == KEY_R:
+	# ======================================
+	# GAME OVER
+	# ======================================
 
-			_on_restart()
+	if match_over and event is InputEventKey:
 
-		elif event.keycode == KEY_M:
+		if event.pressed and not event.echo:
 
-			_on_quit_to_menu()
+			if event.keycode == KEY_R:
+
+				_on_restart()
+
+			elif event.keycode == KEY_M:
+
+				_on_quit_to_menu()
+
 
 # ==========================================
 # TIMER
@@ -1892,22 +1959,29 @@ func _show_unlock_popup(character_id: String) -> void:
 
 func _on_unlock_popup_ok() -> void:
 
+	if not _unlock_popup_active:
+		return
+
 	Audio.play_sfx("ui_click", -6.0)
+
+	# NONAKTIFKAN POPUP
 
 	_unlock_popup_active = false
 
+	# SEMBUNYIKAN POPUP KARAKTER
+
 	_unlock_popup.visible = false
 
-	# KEMBALI KE TAMPILAN HASIL PERTANDINGAN
+	# ======================================
+	# BARU TAMPILKAN STAGE / CHAPTER SELESAI
+	# ======================================
 
-	gameover_menu.visible = true
+	_show_game_over(
+		true,
+		_pending_chapter_complete
+	)
 
 	btn_go_menu.grab_focus()
-
-
-# ==========================================
-# STORY ADVANCE
-# ==========================================
 
 # ==========================================
 # STORY ADVANCE / UNLOCK KARAKTER
@@ -1915,9 +1989,7 @@ func _on_unlock_popup_ok() -> void:
 
 func _story_advance() -> void:
 
-	var pm = get_node_or_null(
-		"/root/ProgressManager"
-	)
+	var pm = get_node_or_null("/root/ProgressManager")
 
 	var chapter_number := int(
 		GameSession.chapter_id.trim_prefix("ch")
@@ -1926,8 +1998,6 @@ func _story_advance() -> void:
 	var stage_number := GameSession.stage_index + 1
 
 	var chapter_complete := stage_number >= 4
-
-	# KARAKTER YANG BERHASIL DIKALAHKAN
 
 	var defeated_character := String(
 		GameState.p2_character
@@ -1952,31 +2022,57 @@ func _story_advance() -> void:
 
 		# BUKA KARAKTER YANG DIKALAHKAN
 
-		pm.unlock_char(
-			defeated_character
-		)
+		pm.unlock_char(defeated_character)
 
-		# CEK APAKAH BENAR-BENAR BARU TERBUKA
+		# CEK KARAKTER BARU
 
 		newly_unlocked = (
 			not was_unlocked
 			and pm.is_char_unlocked(defeated_character)
 		)
 
-	# SIAPKAN MENU HASIL PERTANDINGAN
+	# ======================================
+	# HENTIKAN PERTANDINGAN
+	# ======================================
+
+	match_over = true
+	round_active = false
+
+	fighter_1.can_fight = false
+	fighter_2.can_fight = false
+
+	Engine.time_scale = 1.0
+
+	_hide_countdown()
+
+	# SEMBUNYIKAN MENU STAGE SELESAI
+
+	gameover_menu.visible = false
+
+	# SIMPAN STATUS CHAPTER
+
+	_pending_chapter_complete = chapter_complete
+
+	# ======================================
+	# JIKA KARAKTER BARU TERBUKA
+	# ======================================
+
+	if newly_unlocked and ResourceLoader.exists(IMG_UNLOCK):
+
+		_show_unlock_popup(defeated_character)
+
+		# JANGAN TAMPILKAN GAME OVER DAHULU
+
+		return
+
+	# ======================================
+	# JIKA KARAKTER SUDAH PERNAH TERBUKA
+	# ======================================
 
 	_show_game_over(
 		true,
 		chapter_complete
 	)
-
-	# TAMPILKAN POPUP JIKA KARAKTER BARU TERBUKA
-
-	if newly_unlocked:
-
-		_show_unlock_popup(
-			defeated_character
-		)
 
 
 # ==========================================
@@ -2017,9 +2113,351 @@ func _start_next_stage() -> void:
 
 	_start_countdown()
 
+# ==========================================
+# MEMBUAT TOMBOL TRANSPARAN
+# ==========================================
+
+func _make_stage_button(
+	parent: Control,
+	button_name: String,
+	area: Rect2,
+	callback: Callable
+) -> Button:
+
+	var button := Button.new()
+
+	button.name = button_name
+	button.text = ""
+
+	button.mouse_filter = Control.MOUSE_FILTER_STOP
+
+	button.mouse_default_cursor_shape = (
+		Control.CURSOR_POINTING_HAND
+	)
+
+	# HILANGKAN TAMPILAN BUTTON GODOT
+
+	for style_name in [
+		"normal",
+		"hover",
+		"pressed",
+		"focus",
+		"disabled",
+		"hover_pressed"
+	]:
+
+		button.add_theme_stylebox_override(
+			style_name,
+			StyleBoxEmpty.new()
+		)
+
+	parent.add_child(button)
+
+	# POSISI TOMBOL MENGIKUTI UKURAN GAMBAR
+
+	button.anchor_left = area.position.x
+	button.anchor_top = area.position.y
+
+	button.anchor_right = (
+		area.position.x + area.size.x
+	)
+
+	button.anchor_bottom = (
+		area.position.y + area.size.y
+	)
+
+	button.offset_left = 0
+	button.offset_top = 0
+	button.offset_right = 0
+	button.offset_bottom = 0
+
+	button.pressed.connect(callback)
+
+	return button
+
+
+# ==========================================
+# MEMBUAT POPUP STAGE SELESAI
+# ==========================================
+
+func _setup_stage_popup() -> void:
+
+	if is_instance_valid(_stage_popup):
+		return
+
+
+	# ======================================
+	# CANVAS LAYER
+	# ======================================
+
+	_stage_layer = CanvasLayer.new()
+
+	_stage_layer.name = "StageCompleteLayer"
+
+	_stage_layer.layer = 90
+
+	add_child(_stage_layer)
+
+
+	# ======================================
+	# ROOT POPUP
+	# ======================================
+
+	_stage_popup = Control.new()
+
+	_stage_popup.name = "StageCompletePopup"
+
+	_stage_popup.mouse_filter = (
+		Control.MOUSE_FILTER_STOP
+	)
+
+	_stage_popup.process_mode = (
+		Node.PROCESS_MODE_ALWAYS
+	)
+
+	_stage_layer.add_child(_stage_popup)
+
+	_stage_popup.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT
+	)
+
+
+	# ======================================
+	# BACKGROUND GELAP
+	# ======================================
+
+	var dark_overlay := ColorRect.new()
+
+	dark_overlay.color = STAGE_OVERLAY_COLOR
+
+	dark_overlay.mouse_filter = (
+		Control.MOUSE_FILTER_STOP
+	)
+
+	_stage_popup.add_child(dark_overlay)
+
+	dark_overlay.set_anchors_and_offsets_preset(
+		Control.PRESET_FULL_RECT
+	)
+
+
+	# ======================================
+	# GAMBAR TEMPLATE STAGE
+	# ======================================
+
+	_stage_template = TextureRect.new()
+
+	_stage_template.name = "StageTemplate"
+
+	_stage_template.expand_mode = (
+		TextureRect.EXPAND_IGNORE_SIZE
+	)
+
+	_stage_template.stretch_mode = (
+		TextureRect.STRETCH_SCALE
+	)
+
+	_stage_template.texture_filter = (
+		CanvasItem.TEXTURE_FILTER_LINEAR
+	)
+
+	_stage_template.mouse_filter = (
+		Control.MOUSE_FILTER_IGNORE
+	)
+
+	_stage_popup.add_child(_stage_template)
+
+	_stage_template.set_anchors_preset(
+		Control.PRESET_CENTER
+	)
+
+
+	# ======================================
+	# TOMBOL MAIN LAGI
+	# ======================================
+
+	_stage_restart_button = _make_stage_button(
+		_stage_template,
+		"StageRestartButton",
+		Rect2(0.25, 0.55, 0.50, 0.15),
+		_on_stage_restart
+	)
+
+
+	# ======================================
+	# TOMBOL PILIH STAGE
+	# ======================================
+
+	_stage_select_button = _make_stage_button(
+		_stage_template,
+		"StageSelectButton",
+		Rect2(0.25, 0.715, 0.50, 0.15),
+		_on_stage_select
+	)
+
+	_stage_popup.visible = false
+
+
+# ==========================================
+# MENAMPILKAN POPUP STAGE SELESAI
+# ==========================================
+
+func _show_stage_popup(stage_number: int) -> bool:
+
+	# MEMILIH GAMBAR SESUAI STAGE
+
+	var image_path := (
+		IMG_STAGE_COMPLETE % stage_number
+	)
+
+	if not ResourceLoader.exists(image_path):
+
+		push_warning(
+			"Gambar stage tidak ditemukan: "
+			+ image_path
+		)
+
+		return false
+
+	var texture := load(image_path) as Texture2D
+
+	if texture == null:
+		return false
+
+
+	# ======================================
+	# MEMBUAT POPUP
+	# ======================================
+
+	_setup_stage_popup()
+
+	_stage_template.texture = texture
+
+
+	# ======================================
+	# UKURAN RESPONSIF SESUAI RASIO PNG
+	# ======================================
+
+	var viewport_size := get_viewport_rect().size
+
+	var texture_size := texture.get_size()
+
+	var max_size := Vector2(
+		minf(
+			STAGE_POPUP_SIZE.x,
+			viewport_size.x * 0.90
+		),
+		minf(
+			STAGE_POPUP_SIZE.y,
+			viewport_size.y * 0.90
+		)
+	)
+
+	var image_scale := minf(
+		max_size.x / texture_size.x,
+		max_size.y / texture_size.y
+	)
+
+	var popup_size := texture_size * image_scale
+
+
+	# ======================================
+	# POSISI TENGAH LAYAR
+	# ======================================
+
+	_stage_template.offset_left = (
+		-popup_size.x / 2.0
+		+ STAGE_POPUP_OFFSET.x
+	)
+
+	_stage_template.offset_right = (
+		popup_size.x / 2.0
+		+ STAGE_POPUP_OFFSET.x
+	)
+
+	_stage_template.offset_top = (
+		-popup_size.y / 2.0
+		+ STAGE_POPUP_OFFSET.y
+	)
+
+	_stage_template.offset_bottom = (
+		popup_size.y / 2.0
+		+ STAGE_POPUP_OFFSET.y
+	)
+
+
+	# ======================================
+	# SEMBUNYIKAN GAME OVER LAMA
+	# ======================================
+
+	gameover_menu.visible = false
+
+	_hide_countdown()
+
+
+	# ======================================
+	# TAMPILKAN POPUP STAGE
+	# ======================================
+
+	_stage_popup_active = true
+
+	_stage_popup.visible = true
+
+	_stage_restart_button.grab_focus()
+
+	print("POPUP STAGE: ", stage_number)
+	print("GAMBAR: ", image_path)
+
+	return true
+
+
+# ==========================================
+# TOMBOL MAIN LAGI
+# ==========================================
+
+func _on_stage_restart() -> void:
+
+	_stage_popup_active = false
+
+	if is_instance_valid(_stage_popup):
+		_stage_popup.visible = false
+
+	_on_restart()
+
+
+# ==========================================
+# TOMBOL PILIH STAGE
+# ==========================================
+
+func _on_stage_select() -> void:
+
+	_stage_popup_active = false
+
+	if is_instance_valid(_stage_popup):
+		_stage_popup.visible = false
+
+	Audio.play_sfx("ui_click", -6.0)
+
+	is_paused = false
+
+	get_tree().paused = false
+
+	Engine.time_scale = 1.0
+
+	# KEMBALI KE HALAMAN PILIH STAGE
+
+	SceneManager.change_scene(
+		"res://scenes/main_menu/pilih_chapter/chapter1/chapter1.tscn"
+	)
+
 
 # ==========================================
 # GAME OVER
+# ==========================================
+
+
+# ==========================================
+# GAME OVER / STAGE SELESAI
 # ==========================================
 
 func _show_game_over(
@@ -2031,100 +2469,103 @@ func _show_game_over(
 
 	round_active = false
 
+	fighter_1.can_fight = false
+	fighter_2.can_fight = false
+
 	Engine.time_scale = 1.0
 
 	_hide_countdown()
+
+	gameover_menu.visible = false
+
+	ko_label.visible = false
 
 
 	# ======================================
 	# SOUND EFFECT
 	# ======================================
 
-	if p1_won or chapter_complete:
+	if p1_won:
 
-		Audio.play_sfx(
-			"you_win",
-			-1.0
-		)
+		Audio.play_sfx("you_win", -1.0)
 
 	else:
 
-		Audio.play_sfx(
-			"you_lose",
-			-1.0
-		)
+		Audio.play_sfx("you_lose", -1.0)
 
 
 	# ======================================
-	# CHAPTER SELESAI
+	# STORY MODE MENANG
 	# ======================================
 
-	if chapter_complete:
+	if _is_story() and p1_won:
 
-		_story_chapter_done = true
-
-		var n: int = int(
-			GameSession.chapter_id.trim_prefix("ch")
+		var stage_number := (
+			GameSession.stage_index + 1
 		)
 
-		var defeated_name := (
-			GameState.p2_character.to_upper()
-		)
+		_story_chapter_done = chapter_complete
 
-		var character_path := (
-			"res://data/characters/%s.tres"
-			% GameState.p2_character
-		)
 
-		if ResourceLoader.exists(character_path):
+		# ==================================
+		# TAMPILKAN GAMBAR STAGE SELESAI
+		# ==================================
 
-			var character_data = load(
-				character_path
+		if _show_stage_popup(stage_number):
+
+			return
+
+
+		# ==================================
+		# CADANGAN JIKA GAMBAR TIDAK ADA
+		# ==================================
+
+		if chapter_complete:
+
+			var chapter_number := int(
+				GameSession.chapter_id.trim_prefix("ch")
 			)
 
-			if character_data != null and character_data.get("display_name") != null:
+			winner_label.text = (
+				"CHAPTER %d SELESAI!"
+				% chapter_number
+			)
 
-				defeated_name = str(
-					character_data.get("display_name")
-				)
+			btn_go_menu.text = "PETA CHAPTER (M)"
 
-		winner_label.text = "CHAPTER %d SELESAI!" % n
-
-		winner_label.add_theme_color_override(
-			"font_color",
-			Color(1.0, 0.84, 0.2)
-		)
-
-		btn_go_menu.text = "PETA CHAPTER (M)"
-
-
-	# ======================================
-	# STAGE SELESAI / GAME OVER
-	# ======================================
-
-	else:
-
-		if _is_story() and p1_won:
+		else:
 
 			winner_label.text = (
 				"STAGE %d SELESAI!"
-				% (GameSession.stage_index + 1)
+				% stage_number
 			)
 
 			btn_go_menu.text = "PILIH STAGE"
 
-		else:
-
-			winner_label.text = GameState.winner_text(
-				p1_won
-			)
-
-			btn_go_menu.text = "MENU"
-
 		winner_label.add_theme_color_override(
 			"font_color",
-			Color.GREEN if p1_won else Color.RED
+			Color.GREEN
 		)
+
+		gameover_menu.visible = true
+
+		return
+
+
+	# ======================================
+	# KALAH / FREE BATTLE
+	# ======================================
+
+	winner_label.text = (
+		GameState.winner_text(p1_won)
+	)
+
+	btn_go_menu.text = "MENU"
+
+	winner_label.add_theme_color_override(
+		"font_color",
+		Color.GREEN if p1_won else Color.RED
+	)
 
 	gameover_menu.visible = true
 
@@ -2398,8 +2839,13 @@ func _on_quit_to_menu() -> void:
 
 		else:
 
+			var chapter_number := ProgressManager.get_chapter_number(
+			GameSession.chapter_id
+			)
+
 			SceneManager.change_scene(
-				"res://scenes/main_menu/pilih_chapter/chapter1/chapter1.tscn"
+				"res://scenes/main_menu/pilih_chapter/chapter%d/chapter%d.tscn"
+				% [chapter_number, chapter_number]	
 			)
 
 	else:

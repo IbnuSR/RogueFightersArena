@@ -9,7 +9,7 @@
 [ext_resource type="Texture2D" uid="uid://clic3uc4t5rsc" path="res://assets/enemies/enemy_shinobi/attack_3.png" id="6_60b20"]
 [ext_resource type="Texture2D" uid="uid://clbwyedyddgxv" path="res://assets/enemies/enemy_shinobi/dead.png" id="7_qnxll"]
 [ext_resource type="Texture2D" uid="uid://xlybs4fpr6x2" path="res://assets/enemies/enemy_shinobi/hurt.png" id="8_oeksk"]
-[ext_resource type="Texture2D" uid="uid://cxwi2inkbwbpp" path="res://assets/bosses/boss_kapten_brak/idle.png" id="9_4s8xb"]
+[ext_resource type="Texture2D" uid="uid://bufe6tllfj2sf" path="res://assets/bosses/boss_kapten_brak/idle.png" id="9_4s8xb"]
 [ext_resource type="Texture2D" uid="uid://cc74yhuxmgrf3" path="res://assets/enemies/enemy_shinobi/jump.png" id="10_b6e6d"]
 [ext_resource type="Texture2D" uid="uid://dnykbmay6t7sd" path="res://assets/enemies/enemy_shinobi/run.png" id="11_5hjk0"]
 [ext_resource type="Texture2D" uid="uid://bes8wjll51bsq" path="res://assets/enemies/enemy_shinobi/shield.png" id="12_iwf3w"]

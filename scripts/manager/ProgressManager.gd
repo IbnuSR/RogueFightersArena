@@ -23,7 +23,7 @@ const JUMLAH_STAGE := 4
 
 # HANYA SAMURAI YANG TERBUKA DI AWAL
 const START_UNLOCKED: Array[String] = [
-	"samurai"
+	"samurai",
 ]
 
 const CHAPTER_IDS: Array[String] = [
