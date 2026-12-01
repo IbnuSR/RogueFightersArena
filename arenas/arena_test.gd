@@ -37,7 +37,9 @@ const IMG_UNLOCK := "res://assets/image/round/karakter_terbuka.png"
 # GAMBAR STAGE SELESAI
 # ==========================================
 
-const IMG_STAGE_COMPLETE := "res://assets/image/round/stage%d.png"
+const IMG_STAGE_COMPLETE_CH1 := "res://assets/image/round/stage%d.png"
+
+const IMG_STAGE_COMPLETE_CH2 := "res://assets/image/round/chapter2/stage%d.png"
 
 # UKURAN MAKSIMUM POPUP STAGE
 
@@ -2298,17 +2300,42 @@ func _setup_stage_popup() -> void:
 	_stage_popup.visible = false
 
 
+
 # ==========================================
 # MENAMPILKAN POPUP STAGE SELESAI
 # ==========================================
 
 func _show_stage_popup(stage_number: int) -> bool:
 
-	# MEMILIH GAMBAR SESUAI STAGE
+	var image_path: String = ""
 
-	var image_path := (
-		IMG_STAGE_COMPLETE % stage_number
-	)
+	# ======================================
+	# PILIH GAMBAR SESUAI CHAPTER
+	# ======================================
+
+	match GameSession.chapter_id:
+
+		"ch1":
+
+			image_path = (
+				IMG_STAGE_COMPLETE_CH1 % stage_number
+			)
+
+		"ch2":
+
+			image_path = (
+				IMG_STAGE_COMPLETE_CH2 % stage_number
+			)
+
+		_:
+
+			push_warning("Desain stage chapter belum tersedia")
+			return false
+
+
+	# ======================================
+	# VALIDASI GAMBAR
+	# ======================================
 
 	if not ResourceLoader.exists(image_path):
 
@@ -2335,7 +2362,7 @@ func _show_stage_popup(stage_number: int) -> bool:
 
 
 	# ======================================
-	# UKURAN RESPONSIF SESUAI RASIO PNG
+	# UKURAN RESPONSIF
 	# ======================================
 
 	var viewport_size := get_viewport_rect().size
@@ -2387,6 +2414,43 @@ func _show_stage_popup(stage_number: int) -> bool:
 
 
 	# ======================================
+	# SESUAIKAN AREA KLIK TOMBOL
+	# ======================================
+
+	if GameSession.chapter_id == "ch2":
+
+		# TOMBOL MAIN LAGI CHAPTER 2
+
+		_set_stage_button_area(
+			_stage_restart_button,
+			Rect2(0.235, 0.535, 0.53, 0.13)
+		)
+
+		# TOMBOL PILIH STAGE CHAPTER 2
+
+		_set_stage_button_area(
+			_stage_select_button,
+			Rect2(0.235, 0.685, 0.53, 0.13)
+		)
+
+	else:
+
+		# TOMBOL MAIN LAGI CHAPTER 1
+
+		_set_stage_button_area(
+			_stage_restart_button,
+			Rect2(0.25, 0.55, 0.50, 0.15)
+		)
+
+		# TOMBOL PILIH STAGE CHAPTER 1
+
+		_set_stage_button_area(
+			_stage_select_button,
+			Rect2(0.25, 0.715, 0.50, 0.15)
+		)
+
+
+	# ======================================
 	# SEMBUNYIKAN GAME OVER LAMA
 	# ======================================
 
@@ -2405,10 +2469,44 @@ func _show_stage_popup(stage_number: int) -> bool:
 
 	_stage_restart_button.grab_focus()
 
-	print("POPUP STAGE: ", stage_number)
+
+	# ======================================
+	# DEBUG
+	# ======================================
+
+	print("===================================")
+	print("CHAPTER: ", GameSession.chapter_id)
+	print("STAGE SELESAI: ", stage_number)
 	print("GAMBAR: ", image_path)
+	print("===================================")
 
 	return true
+
+
+# ==========================================
+# MENGATUR AREA KLIK TOMBOL STAGE
+# ==========================================
+
+func _set_stage_button_area(
+	button: Button,
+	area: Rect2
+) -> void:
+
+	button.anchor_left = area.position.x
+	button.anchor_top = area.position.y
+
+	button.anchor_right = (
+		area.position.x + area.size.x
+	)
+
+	button.anchor_bottom = (
+		area.position.y + area.size.y
+	)
+
+	button.offset_left = 0
+	button.offset_top = 0
+	button.offset_right = 0
+	button.offset_bottom = 0
 
 
 # ==========================================

@@ -4,11 +4,8 @@
 [ext_resource type="Script" uid="uid://di3sy556fs2bx" path="res://scripts/main_menu/stage/chapter_1.gd" id="1_d4xrj"]
 [ext_resource type="Texture2D" uid="uid://x2nem6otptkv" path="res://assets/image/chapter1/stage 1 dermaga utama.png" id="2_6j7tf"]
 [ext_resource type="Texture2D" uid="uid://dgeb22osv42ix" path="res://assets/image/chapter1/stage 2 pelabuhan tua.png" id="3_0idf7"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter1/stage 2 pelabuhan tua buka.png" id="3_open"]
-[ext_resource type="Texture2D" uid="cd7lkbhcvqi8k" path="res://assets/image/chapter1/stage 3 kapal perang.png" id="4_fxkgh"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter1/stage 3 kapal perang buka.png" id="4_open"]
-[ext_resource type="Texture2D" uid="cyc4day0uvmx4" path="res://assets/image/chapter1/stage 4 gudang laut.png" id="5_d4xrj"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter1/stage 4 gudang laut buka.png" id="5_open"]
+[ext_resource type="Texture2D" uid="uid://cd7lkbhcvqi8k" path="res://assets/image/chapter1/stage 3 kapal perang.png" id="4_fxkgh"]
+[ext_resource type="Texture2D" uid="uid://cyc4day0uvmx4" path="res://assets/image/chapter1/stage 4 gudang laut.png" id="5_d4xrj"]
 [ext_resource type="Texture2D" uid="uid://c21pjydx7wtac" path="res://assets/chapter/tombol kembali.png" id="6_fxkgh"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_back_button"]
