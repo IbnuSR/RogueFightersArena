@@ -10,6 +10,12 @@ func _ready() -> void:
 	# Hentikan musik Main Menu saat berada di layar pilih stage.
 	Audio.stop_music()
 	GameSession.mode = GameSession.Mode.STORY
+	
+	GameSession.chapter_id = "ch2"
+	GameSession.arena_id = "ch2"
+
+	print("CHAPTER 2 AKTIF: ", GameSession.chapter_id)
+	
 	UIButtonEffects.apply(back_button)
 	back_button.pressed.connect(_on_back_pressed)
 	for i in range(stages.size()):

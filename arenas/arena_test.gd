@@ -2439,17 +2439,30 @@ func _on_stage_select() -> void:
 	Audio.play_sfx("ui_click", -6.0)
 
 	is_paused = false
-
 	get_tree().paused = false
-
 	Engine.time_scale = 1.0
 
-	# KEMBALI KE HALAMAN PILIH STAGE
+	var chapter_id := String(GameSession.chapter_id)
+	var chapter_number := int(chapter_id.trim_prefix("ch"))
 
-	SceneManager.change_scene(
-		"res://scenes/main_menu/pilih_chapter/chapter1/chapter1.tscn"
+	var target_scene := (
+		"res://scenes/main_menu/pilih_chapter/chapter%d/chapter%d.tscn"
+		% [chapter_number, chapter_number]
 	)
 
+	print("========== DEBUG CHAPTER ==========")
+	print("CHAPTER ID: ", chapter_id)
+	print("CHAPTER NUMBER: ", chapter_number)
+	print("TARGET SCENE: ", target_scene)
+	print("SCENE TERSEDIA: ", ResourceLoader.exists(target_scene))
+	print("===================================")
+
+	if ResourceLoader.exists(target_scene):
+		SceneManager.change_scene(target_scene)
+	else:
+		push_error("Scene chapter tidak ditemukan!")
+		_stage_popup_active = true
+		_stage_popup.visible = true
 
 # ==========================================
 # GAME OVER
