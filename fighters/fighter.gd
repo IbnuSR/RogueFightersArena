@@ -136,41 +136,44 @@ const CHARACTERS := {
 	"sora": {
 		"folder": "res://assets/fighters/fighter_sora",
 		"frame_h": 256,
-		"sprite_scale": 1.343,
-		"feet_y": 231,
+		"sprite_scale": 1.039,
+		"feet_y": 256,
 		"stats": {"hp": 95, "dmg": 1.0, "spd": 1.05},
-		"anim_fix": {"walk": [1.343, -159.1], "run": [1.544, -132.0], "jump": [1.56, -159.0], "attack_1": [1.555, -160.0], "attack_2": [1.343, -157.1], "attack_3": [1.634, -165.3], "shield": [1.343, -157.7], "hurt": [1.343, -170.5], "dead": [1.343, -165.1]},
+		"anim_fix": {"walk": [1.039, -143.0], "run": [1.039, -127.4], "jump": [1.039, -118.1], "attack_1": [1.039, -143.0], "attack_2": [1.039, -143.0], "attack_3": [1.039, -140.9], "shield": [1.039, -143.0], "hurt": [1.039, -143.0], "dead": [1.385, -187.2]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 4.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 128],
-			"walk": [12, 131],
-			"run": [6, 137],
-			"jump": [7, 138],
-			"attack_1": [11, 140],
-			"attack_2": [11, 140],
-			"attack_3": [11, 139],
-			"shield": [4, 129],
-			"hurt": [4, 192],
-			"dead": [4, 263],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"tyrone": {
 		"folder": "res://assets/fighters/fighter_tyrone",
 		"frame_h": 256,
-		"sprite_scale": 1.180,
-		"feet_y": 244,
+		"sprite_scale": 1.212,
+		"feet_y": 229,
 		"stats": {"hp": 110, "dmg": 1.15, "spd": 0.95},
-		"anim_fix": {"walk": [1.18, -141.0], "run": [1.357, -129.4], "jump": [1.18, -145.7], "attack_1": [1.254, -141.6], "attack_2": [1.413, -141.4], "attack_3": [1.18, -154.0], "shield": [0.926, -123.0], "hurt": [1.18, -151.6], "dead": [1.18, -142.7]},
+		
+		"anim_fix": {"walk": [1.212, -144.5], "run": [1.212, -140.9], "jump": [1.212, -149.4], "attack_1": [1.212, -151.8], "attack_2": [1.212, -153.0], "attack_3": [1.212, -159.1], "shield": [1.138, -144.3], "hurt": [1.212, -153.0], "dead": [1.212, -133.0]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 4.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 131],
-			"walk": [12, 140],
-			"run": [6, 140],
-			"jump": [7, 153],
-			"attack_1": [11, 140],
-			"attack_2": [11, 140],
-			"attack_3": [11, 140],
-			"shield": [4, 196],
-			"hurt": [4, 124],
-			"dead": [4, 197],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"han": {
@@ -496,6 +499,7 @@ var health: int
 var facing := 1
 var is_crouching := false
 var is_attacking := false
+var attack_active := false
 var is_dead := false
 var is_hurt := false
 var can_fight := false
@@ -838,6 +842,8 @@ func _apply_facing() -> void:
 func _attack(attack_name: String, from_crouch: bool = false, is_special: bool = false) -> void:
 	var atk: Dictionary = ATTACKS[attack_name]
 	is_attacking = true
+	attack_active = false
+	hitbox.monitoring = false
 	current_attack_name = attack_name
 	current_is_special = is_special
 	current_is_crouch_attack = from_crouch
@@ -869,14 +875,20 @@ func _attack(attack_name: String, from_crouch: bool = false, is_special: bool = 
 		recovery *= 0.8
 
 	await get_tree().create_timer(startup).timeout
-	if is_dead: return
+	if is_dead or not is_attacking:
+		hitbox.monitoring = false
+		attack_active = false
+		return
+	attack_active = true
 	hitbox.monitoring = true
 
 	await get_tree().create_timer(atk["active"]).timeout
 	hitbox.monitoring = false
+	attack_active = false
 
 	await get_tree().create_timer(recovery).timeout
 	is_attacking = false
+	current_attack_name = ""
 
 
 func _play_move_sfx(move_name: String) -> void:
@@ -922,7 +934,11 @@ func _attack_sfx_for_character(attack_name: String) -> String:
 
 
 func _setup_hitbox(atk: Dictionary) -> void:
+	# Hitbox tidak menutupi seluruh jarak serangan: sisakan margin kecil dari
+	# badan penyerang agar pukulan benar-benar perlu menyentuh hurtbox lawan.
 	var box_size: Vector2 = atk["size"]
+	box_size.x = maxf(box_size.x - 8.0, 24.0)
+	box_size.y = maxf(box_size.y - 6.0, 24.0)
 	if character_id == "kapten_brak":
 		box_size *= 1.5 # Anchor itu besar!
 	(hitbox_shape.shape as RectangleShape2D).size = box_size
@@ -1071,10 +1087,11 @@ func _toggle_stance() -> void:
 
 
 func _check_hits() -> void:
-	if not hitbox.monitoring: return
+	if not attack_active or not hitbox.monitoring: return
 	for b in hitbox.get_overlapping_bodies():
 		if b == self or b in already_hit: continue
 		if not b.has_method("take_damage"): continue
+		if b.get("is_dead"): continue
 		# Serangan ATAS (attack_3) tidak mengenai lawan yang sedang jongkok.
 		if current_attack_name == "attack_3" and b.get("is_crouching"):
 			already_hit.append(b)
@@ -1085,6 +1102,8 @@ func _check_hits() -> void:
 
 func take_damage(amount: int, attacker: Node2D = null, attack_name: String = "", unblockable: bool = false) -> void:
 	if is_dead: return
+	# Menyerang bukan invulnerability frame. Hurtbox badan tetap aktif selama
+	# startup, active, dan recovery; serangan yang saling bertemu tetap trade.
 
 	# Serangan atas tidak mengenai lawan yang jongkok (pengaman kedua;
 	# _check_hits penyerang sudah mem-filter).
@@ -1122,6 +1141,11 @@ func take_damage(amount: int, attacker: Node2D = null, attack_name: String = "",
 	health_changed.emit(health, max_health)
 	got_hit.emit(amount)
 	_gain_meter(METER_GAIN_HURT)
+	# Pukulan yang benar-benar mengenai badan memotong serangan lawan;
+	# tidak ada armor/invulnerability hanya karena sedang attack.
+	is_attacking = false
+	attack_active = false
+	hitbox.monitoring = false
 
 	# Hitstun ~0.25 dtk, skala dengan damage (6 dmg -> 0.23 dtk, 25 -> 0.38).
 	hitstun_timer = 0.18 + float(amount) * 0.008
@@ -1159,6 +1183,7 @@ func reset_for_next_round():
 	health = max_health
 	is_dead = false
 	is_attacking = false
+	attack_active = false
 	is_hurt = false
 	can_fight = false # Akan diaktifkan lagi oleh arena saat countdown selesai
 	velocity = Vector2.ZERO
