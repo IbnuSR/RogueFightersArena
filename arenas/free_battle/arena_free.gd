@@ -129,19 +129,39 @@ func _ready() -> void:
 
 # =========================================================
 func _set_background() -> void:
-	# Jika path kosong, gunakan texture / stream yang dipasang di Inspector.
+	# Jika path kosong, pilih secara acak dari 4 chapter background.
+	var bg_paths := [
+		"res://assets/backgrounds/dermaga.png",
+		"res://assets/backgrounds/lorong_neon.png",
+		"res://assets/backgrounds/dojo_bayangan.png",
+		"res://assets/backgrounds/menara_voss.png",
+	]
+	var bg_video_paths := [
+		"res://assets/backgrounds/video/chapter1/stage1.ogv",
+		"res://assets/backgrounds/video/chapter2/stage1.ogv",
+		"res://assets/backgrounds/video/chapter3/stage1.ogv",
+		"res://assets/backgrounds/video/chapter4/stage1.ogv",
+	]
+
+	var chosen_idx := randi_range(0, 3)
+
 	video_background.stop()
 	video_background.paused = false
-	if not free_background_path.is_empty():
-		if ResourceLoader.exists(free_background_path):
-			background.texture = load(free_background_path) as Texture2D
-		else:
-			push_warning("Background Free Battle tidak ditemukan: " + free_background_path)
-	if not free_video_path.is_empty():
-		if ResourceLoader.exists(free_video_path):
-			video_background.stream = load(free_video_path) as VideoStream
-		else:
-			push_warning("Video Free Battle tidak ditemukan: " + free_video_path)
+
+	# Pilih background secara acak dari chapter 1-4.
+	var selected_bg := bg_paths[chosen_idx]
+	var selected_video := bg_video_paths[chosen_idx]
+
+	if ResourceLoader.exists(selected_bg):
+		background.texture = load(selected_bg) as Texture2D
+	else:
+		push_warning("Background Free Battle tidak ditemukan: " + selected_bg)
+
+	if ResourceLoader.exists(selected_video):
+		video_background.stream = load(selected_video) as VideoStream
+	else:
+		push_warning("Video Free Battle tidak ditemukan: " + selected_video)
+
 	if video_background.stream != null:
 		video_background.loop = true
 		video_background.show()
