@@ -43,12 +43,14 @@ const UNLOCK_NAME_SIZE := Vector2(425, 60)
 const UNLOCK_BUTTON_POSITION := Vector2(320, 395)
 const UNLOCK_BUTTON_SIZE := Vector2(260, 65)
 
-# Sesuaikan area klik dengan gambar Chapter 4 jika diperlukan.
+# Area tombol di gambar popup "Stage N Selesai" (1448×1086).
+# Posisi berdasarkan gambar: "MAIN LAGI (R)" di bagian atas,
+# "PILIH STAGE" di bawahnya. Jaga jarak antar area agar tidak tumpang tindih.
 const STAGE_POPUP_SIZE := Vector2(900, 510)
 const STAGE_POPUP_OFFSET := Vector2.ZERO
 const STAGE_OVERLAY_COLOR := Color(0, 0, 0, 0.75)
-const STAGE_RESTART_AREA := Rect2(0.25, 0.55, 0.50, 0.15)
-const STAGE_SELECT_AREA := Rect2(0.25, 0.715, 0.50, 0.15)
+const STAGE_RESTART_AREA := Rect2(0.30, 0.48, 0.40, 0.12)
+const STAGE_SELECT_AREA := Rect2(0.30, 0.68, 0.40, 0.12)
 
 # =========================================================
 # NODE ARENA DAN SUBSCENE
@@ -731,6 +733,8 @@ func _show_stage_popup() -> bool:
 	_center_popup(_stage_template, texture_size * image_scale, STAGE_POPUP_OFFSET)
 	_set_stage_button_area(_stage_restart_button, STAGE_RESTART_AREA)
 	_set_stage_button_area(_stage_select_button, STAGE_SELECT_AREA)
+	# DEBUG: tampilkan label teks di posisi tombol agar jelas mana yang diklik
+	_show_debug_button_labels()
 	gameover_menu.hide()
 	_stage_popup_active = true
 	_stage_popup.show()
@@ -867,6 +871,46 @@ func _on_stage_select() -> void:
 
 func _on_quit_to_menu() -> void:
 	_on_stage_select()
+
+# Label teks transparan di atas tombol, hanya untuk debug/penjelas posisi.
+func _show_debug_button_labels() -> void:
+	if not is_instance_valid(_stage_popup):
+		return
+	var label1 := Label.new()
+	label1.text = "↩ MAIN LAGI (R)"
+	label1.add_theme_color_override("font_color", Color(1, 0.85, 0.45, 1.0))
+	label1.add_theme_font_size_override("font_size", 24)
+	label1.add_theme_color_override("font_outline_color", Color.BLACK)
+	label1.add_theme_constant_override("outline_size", 8)
+	label1.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label1.z_index = 20
+	_stage_template.add_child(label1)
+	var area1 := STAGE_RESTART_AREA
+	label1.position = Vector2(
+		(0.5 + area1.position.x - 0.5 - area1.size.x / 2.0) * _stage_template.size.x,
+		(area1.position.y + 0.005) * _stage_template.size.y
+	)
+	label1.size = Vector2(area1.size.x, area1.size.y * 0.4) * _stage_template.size
+	label1.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label1.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+
+	var label2 := Label.new()
+	label2.text = "☰ PILIH STAGE"
+	label2.add_theme_color_override("font_color", Color(0.55, 0.85, 1.0, 1.0))
+	label2.add_theme_font_size_override("font_size", 24)
+	label2.add_theme_color_override("font_outline_color", Color.BLACK)
+	label2.add_theme_constant_override("outline_size", 8)
+	label2.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	label2.z_index = 20
+	_stage_template.add_child(label2)
+	var area2 := STAGE_SELECT_AREA
+	label2.position = Vector2(
+		(0.5 + area2.position.x - 0.5 - area2.size.x / 2.0) * _stage_template.size.x,
+		(area2.position.y + 0.005) * _stage_template.size.y
+	)
+	label2.size = Vector2(area2.size.x, area2.size.y * 0.4) * _stage_template.size
+	label2.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	label2.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 
 func _exit_tree() -> void:
 	Engine.time_scale = 1.0
