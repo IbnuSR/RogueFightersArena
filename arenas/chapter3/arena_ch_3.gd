@@ -108,6 +108,7 @@ var _stage_popup: Control
 var _stage_template: TextureRect
 var _stage_restart_button: Button
 var _stage_select_button: Button
+var _stage_next_chapter_button: Button
 var _stage_popup_active: bool = false
 
 # =========================================================
@@ -360,6 +361,9 @@ func _input(event: InputEvent) -> void:
 			elif event.keycode == KEY_M:
 				get_viewport().set_input_as_handled()
 				_on_stage_select()
+			elif event.keycode == KEY_N and stage_number == TOTAL_STAGES:
+				get_viewport().set_input_as_handled()
+				_on_stage_next_chapter()
 		return
 	if event.is_action_pressed("pause"):
 		if round_active and not match_over:
@@ -691,6 +695,9 @@ func _setup_stage_popup() -> void:
 	_stage_popup.add_child(_stage_template)
 	_stage_restart_button = _make_transparent_button(_stage_template, "StageRestartButton", _on_stage_restart)
 	_stage_select_button = _make_transparent_button(_stage_template, "StageSelectButton", _on_stage_select)
+	# Tombol khusus: hanya muncul di stage terakhir untuk lanjut ke chapter berikutnya.
+	_stage_next_chapter_button = _make_transparent_button(_stage_template, "StageNextChapterButton", _on_stage_next_chapter)
+	_stage_next_chapter_button.hide()
 	_stage_popup.hide()
 
 func _show_stage_popup() -> bool:
@@ -711,8 +718,20 @@ func _show_stage_popup() -> bool:
 	var max_size := Vector2(minf(STAGE_POPUP_SIZE.x, viewport_size.x * 0.9), minf(STAGE_POPUP_SIZE.y, viewport_size.y * 0.9))
 	var image_scale := minf(max_size.x / texture_size.x, max_size.y / texture_size.y)
 	_center_popup(_stage_template, texture_size * image_scale, STAGE_POPUP_OFFSET)
-	_set_stage_button_area(_stage_restart_button, STAGE_RESTART_AREA)
-	_set_stage_button_area(_stage_select_button, STAGE_SELECT_AREA)
+	# Hitung area tombol berdasarkan posisi relative di gambar popup.
+	# Gambar stage N (1448x1086): tombol "MAIN LAGI" di bagian atas,
+	# tombol "PILIH STAGE" di bagian bawah.
+	var restart_area := Rect2(0.25, 0.55, 0.50, 0.15)
+	var select_area := Rect2(0.25, 0.715, 0.50, 0.15)
+	_set_stage_button_area(_stage_restart_button, restart_area)
+	_set_stage_button_area(_stage_select_button, select_area)
+	# Stage terakhir: tampilkan tombol lanjut ke Chapter 4.
+	if stage_number == TOTAL_STAGES:
+		_stage_next_chapter_button.show()
+		var next_chapter_area := Rect2(0.25, 0.85, 0.50, 0.11)
+		_set_stage_button_area(_stage_next_chapter_button, next_chapter_area)
+	else:
+		_stage_next_chapter_button.hide()
 	gameover_menu.hide()
 	_stage_popup_active = true
 	_stage_popup.show()
@@ -846,6 +865,24 @@ func _on_stage_select() -> void:
 	Audio.play_sfx("ui_click", -6.0)
 	_prepare_scene_change()
 	SceneManager.change_scene(STAGE_SELECT_SCENE)
+
+
+func _on_stage_next_chapter() -> void:
+	# Panggilan lanjut dari stage terakhir chapter 3: menuju scene pilih
+	# stage chapter 4 dengan stage_index 0 agar langsung masuk stage 1.
+	if _scene_transitioning or _unlock_popup_active:
+		return
+	var next_scene := "res://scenes/main_menu/pilih_chapter/chapter4/chapter4.tscn"
+	if not ResourceLoader.exists(next_scene):
+		push_error("Scene pilih stage Chapter 4 tidak ditemukan: " + next_scene)
+		return
+	Audio.play_sfx("ui_click", -6.0)
+	_prepare_scene_change()
+	# Sengaja set stage_index 0 agar chapter 4 dimulai dari stage 1.
+	GameSession.chapter_id = "ch4"
+	GameSession.arena_id = "ch4"
+	GameSession.stage_index = 0
+	SceneManager.change_scene(next_scene)
 
 func _on_quit_to_menu() -> void:
 	_on_stage_select()

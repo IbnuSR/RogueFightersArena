@@ -13,10 +13,10 @@ func _ready() -> void:
 	GameSession.mode = GameSession.Mode.STORY
 
 	# Mengaktifkan Chapter 3
-	GameSession.chapter_id = "ch4"
-	GameSession.arena_id = "ch4"
+	GameSession.chapter_id = "ch3"
+	GameSession.arena_id = "ch3"
 
-	print("CHAPTER 4 AKTIF: ", GameSession.chapter_id)
+	print("CHAPTER 3 AKTIF: ", GameSession.chapter_id)
 
 	UIButtonEffects.apply(back_button)
 	back_button.pressed.connect(_on_back_pressed)
@@ -80,15 +80,15 @@ func _apply_stage_texture(index: int, unlocked: bool) -> void:
 
 	if index == 1:
 
-		texture = load("res://assets/image/chapter4/stage2_buka.png") if unlocked else load("res://assets/image/chapter4/stage2_tutup.png")
+		texture = load("res://assets/image/chapter3/stage2_buka.png") if unlocked else load("res://assets/image/chapter3/stage2_tutup.png")
 
 	elif index == 2:
 
-		texture = load("res://assets/image/chapter4/stage4_buka.png") if unlocked else load("res://assets/image/chapter4/stage3_tutup.png")
+		texture = load("res://assets/image/chapter3/stage3_buka.png") if unlocked else load("res://assets/image/chapter3/stage3_tutup.png")
 
 	else:
 
-		texture = load("res://assets/image/chapter4/stage4_buka.png") if unlocked else load("res://assets/image/chapter4/stage4_tutup.png")
+		texture = load("res://assets/image/chapter3/stage4_buka.png") if unlocked else load("res://assets/image/chapter3/stage4_tutup.png")
 
 	stage.texture_normal = texture
 	stage.texture_hover = texture
