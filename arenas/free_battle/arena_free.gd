@@ -131,16 +131,16 @@ func _ready() -> void:
 func _set_background() -> void:
 	# Jika path kosong, pilih secara acak dari 4 chapter background.
 	var bg_paths := [
-		"res://assets/backgrounds/dermaga.png",
+		"res://assets/backgrounds/terrace.png",
 		"res://assets/backgrounds/lorong_neon.png",
-		"res://assets/backgrounds/dojo_bayangan.png",
+		"res://assets/backgrounds/main_menu.png",
 		"res://assets/backgrounds/menara_voss.png",
 	]
 	var bg_video_paths := [
-		"res://assets/backgrounds/video/chapter1/stage1.ogv",
-		"res://assets/backgrounds/video/chapter2/stage1.ogv",
-		"res://assets/backgrounds/video/chapter3/stage1.ogv",
-		"res://assets/backgrounds/video/chapter4/stage1.ogv",
+		"res://assets/backgrounds/chapter1/stage1.ogv",
+		"res://assets/backgrounds/chapter2/stage1.ogv",
+		"res://assets/backgrounds/chapter3/stage1.ogv",
+		"res://assets/backgrounds/chapter4/stage1.ogv",
 	]
 
 	var chosen_idx := randi_range(0, 3)
@@ -149,8 +149,8 @@ func _set_background() -> void:
 	video_background.paused = false
 
 	# Pilih background secara acak dari chapter 1-4.
-	var selected_bg := bg_paths[chosen_idx]
-	var selected_video := bg_video_paths[chosen_idx]
+	var selected_bg: String := bg_paths[chosen_idx]
+	var selected_video: String := bg_video_paths[chosen_idx]
 
 	if ResourceLoader.exists(selected_bg):
 		background.texture = load(selected_bg) as Texture2D
@@ -215,8 +215,21 @@ func _update_fighter_names() -> void:
 	p2_name.text = _get_character_name(enemy_id).to_upper()
 
 func _setup_ai() -> void:
+	# Versus mode: P2 adalah manusia (HumanController), bukan AI.
+	if GameState.mode == GameState.MODE_VERSUS:
+		var ai := fighter_2.get_node_or_null("AIController")
+		if ai:
+			ai.queue_free()
+		var hc := fighter_2.get_node_or_null("HumanController")
+		if not hc:
+			hc = load("res://HumanController.gd").new()
+			hc.name = "HumanController"
+			hc.input_prefix = "p2"
+			fighter_2.add_child(hc)
+		return
+
 	_boss_phase2 = false
-	var ai = fighter_2.get_node_or_null("AIController")
+	var ai := fighter_2.get_node_or_null("AIController")
 	if ai == null:
 		return
 	GameState.apply_difficulty(ai)
@@ -569,7 +582,7 @@ func _prepare_scene_change() -> void:
 	gameover_menu.hide()
 	pause_menu.hide()
 	GameSession.player_id = GameState.p1_character
-	GameSession.opponent_id = enemy_id
+	GameSession.opponent_id = GameState.p2_character
 
 func _on_restart() -> void:
 	if _scene_transitioning:

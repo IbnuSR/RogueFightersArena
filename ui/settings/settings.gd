@@ -44,7 +44,7 @@ func _build() -> void:
 		bg_fallback.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	add_child(bg_fallback)
 
-	var video_stream = load("res://assets/backgrounds/tsk_9a2176f11afde72221c87e869151ff53.ogv")
+	var video_stream = load("res://assets/backgrounds/main_menu.ogv")
 	if video_stream != null:
 		var video := VideoStreamPlayer.new()
 		video.set_anchors_preset(Control.PRESET_FULL_RECT)
