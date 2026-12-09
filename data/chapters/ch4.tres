@@ -1,6 +1,6 @@
-[gd_resource type="Resource" script_class="ChapterData" format=3]
+[gd_resource type="Resource" script_class="ChapterData" format=3 uid="uid://bf5llyb6jwiar"]
 
-[ext_resource type="Script" path="res://data/chapter_data.gd" id="1_gf8y1"]
+[ext_resource type="Script" uid="uid://dkxp46a6i2bf3" path="res://data/chapter_data.gd" id="1_gf8y1"]
 
 [resource]
 script = ExtResource("1_gf8y1")
@@ -8,5 +8,5 @@ id = "ch4"
 title = "Menara Voss"
 arena_bg = "res://assets/backgrounds/menara_voss.png"
 arena_bgm = "res://assets/audio/Chapter 4 BGM.mp3"
-stages = Array[String](["valeria", "anika", "buruh_bayaran"])
+stages = Array[String](["valeria", "anika", "murid_dojo"])
 boss_id = "alaric_voss"

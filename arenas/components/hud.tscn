@@ -1,0 +1,116 @@
+[gd_scene format=3 uid="uid://csyvawtwudbuh"]
+
+[ext_resource type="Texture2D" uid="uid://deq1dnr4f1jur" path="res://assets/image/HUD/hud.png" id="1_th2qn"]
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oeksk"]
+bg_color = Color(0.09019608, 0.09019608, 0.09019608, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_qnxll"]
+bg_color = Color(0.14117648, 0.827451, 0.2901961, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_10y3p"]
+bg_color = Color(0.09019608, 0.09019608, 0.09019608, 1)
+
+[sub_resource type="StyleBoxFlat" id="StyleBoxFlat_b6e6d"]
+bg_color = Color(0.9098039, 0.23921569, 0.19607843, 1)
+
+[node name="HUD" type="CanvasLayer" unique_id=1333386855]
+
+[node name="P1Bar" type="ProgressBar" parent="." unique_id=1032064444]
+offset_left = 201.0
+offset_top = 66.0
+offset_right = 573.0
+offset_bottom = 101.0
+theme_override_styles/background = SubResource("StyleBoxFlat_oeksk")
+theme_override_styles/fill = SubResource("StyleBoxFlat_qnxll")
+value = 100.0
+show_percentage = false
+
+[node name="P2Bar" type="ProgressBar" parent="." unique_id=1582538697]
+offset_left = 701.0
+offset_top = 64.0
+offset_right = 1076.0
+offset_bottom = 104.0
+theme_override_styles/background = SubResource("StyleBoxFlat_10y3p")
+theme_override_styles/fill = SubResource("StyleBoxFlat_b6e6d")
+value = 100.0
+fill_mode = 1
+show_percentage = false
+
+[node name="FrameHUD" type="TextureRect" parent="." unique_id=1171024800]
+offset_left = 66.0
+offset_top = -1.0
+offset_right = 1220.0
+offset_bottom = 176.0
+texture = ExtResource("1_th2qn")
+expand_mode = 1
+stretch_mode = 4
+
+[node name="P1Portrait" type="TextureRect" parent="." unique_id=380901502]
+anchors_preset = -1
+anchor_bottom = 0.028
+offset_left = 107.0
+offset_top = 48.0
+offset_right = 192.0
+offset_bottom = 104.84
+expand_mode = 1
+stretch_mode = 6
+
+[node name="P2Portrait" type="TextureRect" parent="." unique_id=404609946]
+offset_left = 1089.0
+offset_top = 46.0
+offset_right = 1174.0
+offset_bottom = 123.0
+expand_mode = 1
+stretch_mode = 6
+
+[node name="P1Win1" type="ColorRect" parent="." unique_id=1797627166]
+offset_left = 596.0
+offset_top = 111.0
+offset_right = 613.0
+offset_bottom = 128.0
+
+[node name="P1Win2" type="ColorRect" parent="." unique_id=1815707355]
+offset_left = 574.0
+offset_top = 111.0
+offset_right = 591.0
+offset_bottom = 128.0
+
+[node name="P2Win1" type="ColorRect" parent="." unique_id=1760392074]
+offset_left = 669.0
+offset_top = 111.0
+offset_right = 686.0
+offset_bottom = 128.0
+
+[node name="P2Win2" type="ColorRect" parent="." unique_id=1174446800]
+offset_left = 691.0
+offset_top = 111.0
+offset_right = 708.0
+offset_bottom = 128.0
+
+[node name="TimerLabel" type="Label" parent="." unique_id=1055188041]
+offset_left = 600.0
+offset_top = 37.0
+offset_right = 680.0
+offset_bottom = 92.0
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 40
+text = "60"
+horizontal_alignment = 1
+
+[node name="P1Name" type="Label" parent="." unique_id=288894670]
+offset_left = 343.0
+offset_top = 26.0
+offset_right = 492.0
+offset_bottom = 53.0
+theme_override_font_sizes/font_size = 18
+text = "P1"
+
+[node name="P2Name" type="Label" parent="." unique_id=872028114]
+offset_left = 826.0
+offset_top = 22.0
+offset_right = 957.0
+offset_bottom = 49.0
+theme_override_font_sizes/font_size = 18
+text = "P2"
+horizontal_alignment = 2

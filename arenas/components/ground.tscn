@@ -1,0 +1,25 @@
+[gd_scene format=3 uid="uid://b33o1fxd63203"]
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_uj04i"]
+size = Vector2(1280, 55)
+
+[sub_resource type="RectangleShape2D" id="RectangleShape2D_p5viw"]
+size = Vector2(26.75, 629)
+
+[node name="Ground" type="StaticBody2D" unique_id=1415881253]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="." unique_id=750014934]
+position = Vector2(640, 695)
+shape = SubResource("RectangleShape2D_uj04i")
+
+[node name="WallLeft" type="StaticBody2D" parent="." unique_id=362446027]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallLeft" unique_id=2049797972]
+position = Vector2(13.625, 356)
+shape = SubResource("RectangleShape2D_p5viw")
+
+[node name="WallRight" type="StaticBody2D" parent="." unique_id=1986732025]
+
+[node name="CollisionShape2D" type="CollisionShape2D" parent="WallRight" unique_id=1213591038]
+position = Vector2(1266, 355.5)
+shape = SubResource("RectangleShape2D_p5viw")

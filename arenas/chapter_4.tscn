@@ -1,0 +1,80 @@
+[gd_scene format=3 uid="uid://bmtsfc7bwyx3u"]
+
+[ext_resource type="Script" path="res://scripts/main_menu/stage/chapter_3.gd" id="1_v75rc"]
+[ext_resource type="VideoStream" uid="uid://dm61ud84cyknp" path="res://assets/backgrounds/video/chapter4.ogv" id="2_ad2li"]
+[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage1_buka.png" id="3_3l5lb"]
+[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage2_buka.png" id="4_42e0v"]
+[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage3_buka.png" id="5_ol7vg"]
+[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage4_buka.png" id="6_gxdxg"]
+[ext_resource type="Texture2D" path="res://assets/image/chapter4/kembali.png" id="7_yy4qy"]
+
+[node name="Chapter4" type="Control" unique_id=1135583915]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_v75rc")
+
+[node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=894583861]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+stream = ExtResource("2_ad2li")
+speed_scale = 0.7
+autoplay = true
+loop = true
+
+[node name="Stage1" type="TextureButton" parent="." unique_id=671498133]
+layout_mode = 0
+offset_left = 60.0
+offset_top = 275.0
+offset_right = 270.0
+offset_bottom = 555.0
+texture_normal = ExtResource("3_3l5lb")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Stage2" type="TextureButton" parent="." unique_id=96546941]
+layout_mode = 0
+offset_left = 390.0
+offset_top = 261.0
+offset_right = 600.0
+offset_bottom = 541.0
+texture_normal = ExtResource("4_42e0v")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Stage3" type="TextureButton" parent="." unique_id=2042241146]
+layout_mode = 0
+offset_left = 720.0
+offset_top = 257.0
+offset_right = 930.0
+offset_bottom = 537.0
+texture_normal = ExtResource("5_ol7vg")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Stage4" type="TextureButton" parent="." unique_id=2009006487]
+layout_mode = 0
+offset_left = 1027.0
+offset_top = 253.0
+offset_right = 1237.0
+offset_bottom = 533.0
+texture_normal = ExtResource("6_gxdxg")
+ignore_texture_size = true
+stretch_mode = 5
+
+[node name="Kembali" type="TextureButton" parent="." unique_id=1211734086]
+layout_mode = 0
+offset_left = 35.0
+offset_top = 599.0
+offset_right = 316.0
+offset_bottom = 692.0
+texture_normal = ExtResource("7_yy4qy")
+ignore_texture_size = true
+stretch_mode = 0

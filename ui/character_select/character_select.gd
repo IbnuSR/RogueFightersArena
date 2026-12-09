@@ -1206,15 +1206,74 @@ func _on_start() -> void:
 		_go_arena()
 
 
+
 # =========================================================
-# PINDAH KE ARENA
+# PINDAH KE ARENA SESUAI CHAPTER
 # =========================================================
 
 func _go_arena() -> void:
 
-	SceneManager.change_scene(
-		"res://arenas/arena_test.tscn"
-	)
+	var target_scene: String = ""
+
+	# =====================================================
+	# STORY MODE
+	# =====================================================
+
+	if GameSession.mode == GameSession.Mode.STORY:
+
+		match GameSession.chapter_id:
+
+			"ch1":
+				target_scene = "res://arenas/chapter1/arena_ch1.tscn"
+
+			"ch2":
+				target_scene = "res://arenas/chapter2/arena_ch2.tscn"
+
+			"ch3":
+				target_scene = "res://arenas/chapter3/arena_ch3.tscn"
+
+			"ch4":
+				target_scene = "res://arenas/chapter4/arena_ch4.tscn"
+
+			_:
+				push_error("Chapter tidak dikenali!")
+				return
+
+	# =====================================================
+	# FREE BATTLE
+	# =====================================================
+
+	else:
+
+		target_scene = "res://arenas/free_battle/arena_free.tscn"
+
+	# =====================================================
+	# VALIDASI SCENE
+	# =====================================================
+
+	if not ResourceLoader.exists(target_scene):
+
+		push_warning("Arena belum tersedia: " + target_scene)
+
+		return
+
+	# =====================================================
+	# DEBUG ARENA
+	# =====================================================
+
+	print("========== MASUK ARENA ==========")
+	print("MODE: ", GameSession.mode)
+	print("CHAPTER: ", GameSession.chapter_id)
+	print("STAGE: ", GameSession.stage_index + 1)
+	print("PLAYER: ", GameSession.player_id)
+	print("TARGET SCENE: ", target_scene)
+	print("=================================")
+
+	# =====================================================
+	# PINDAH SCENE
+	# =====================================================
+
+	SceneManager.change_scene(target_scene)
 
 
 # =========================================================

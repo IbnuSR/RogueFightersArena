@@ -495,6 +495,10 @@ const BODY_WIDTH := 80.0
 @onready var hitbox_visual: ColorRect = $Hitbox/ColorRect
 @onready var sprite: AnimatedSprite2D = $Sprite
 
+
+# POSISI AWAL KARAKTER
+var spawn_position: Vector2
+var spawn_facing: int = 1
 var health: int
 var facing := 1
 var is_crouching := false
@@ -555,7 +559,12 @@ var input_state := {
 	"special": false, "throw": false,
 }
 
+
 func _ready() -> void:
+	# Simpan posisi awal karakter dari scene.
+	spawn_position = global_position
+	spawn_facing = facing
+
 	set_character(character_id)
 	shape_node.shape = shape_node.shape.duplicate()
 	hitbox_shape.shape = hitbox_shape.shape.duplicate()
@@ -567,6 +576,8 @@ func _ready() -> void:
 
 	if body: body.visible = false
 	if nose: nose.visible = false
+
+	print("SPAWN ", name, ": ", spawn_position)
 
 
 # Membangun SpriteFrames dari folder karakter (dipakai untuk ganti samurai/shinobi)
@@ -1178,39 +1189,72 @@ func start_fighting():
 	can_fight = true
 
 
-# Fungsi untuk mereset petarung di awal ronde baru
+
+# =========================================================
+# RESET PETARUNG UNTUK RONDE BARU
+# =========================================================
+
 func reset_for_next_round():
+
+	# Reset status pertarungan.
 	health = max_health
 	is_dead = false
 	is_attacking = false
 	attack_active = false
 	is_hurt = false
-	can_fight = false # Akan diaktifkan lagi oleh arena saat countdown selesai
+	can_fight = false
+
+	# Kembalikan posisi awal karakter.
+	global_position = spawn_position
 	velocity = Vector2.ZERO
+
+	# Reset hitbox.
 	hitbox.monitoring = false
-	# Reset semua state mekanik GDD v2.0 (meter & kombo tidak dibawa ke ronde baru).
+	already_hit.clear()
+	current_damage = 0
+
+	# Reset seluruh input.
+	for action in input_state:
+		input_state[action] = false
+
+	# Reset mekanik pertarungan.
 	meter = 0.0
 	combo_count = 0
 	last_combo = 0
+
 	hitstun_timer = 0.0
 	blockstun_timer = 0.0
 	knockback_timer = 0.0
 	throw_cd = 0.0
 	combo_reset_timer = 0.0
 	block_hold_time = 0.0
+
 	counter_buff = false
 	stance_name = "menyerang"
+
 	current_attack_name = ""
 	current_is_special = false
 	current_is_crouch_attack = false
+
 	_special_flash_timer = 0.0
+
+	# Reset posisi badan.
 	_set_crouch(false)
+
+	# Reset arah hadap karakter.
+	facing = spawn_facing
+	_update_facing()
+	_apply_facing()
+
+	sprite.flip_h = (facing == -1)
 	sprite.modulate = Color.WHITE
+
+	# Reset tampilan HUD.
 	meter_changed.emit(0.0)
 	combo_changed.emit(0)
-
-	# Update UI bar nyawa
 	health_changed.emit(health, max_health)
 
-	# Kembalikan animasi ke idle
+	# Kembalikan animasi ke idle.
 	_play_safe("idle")
+
+	print("RESET ", name, ": ", global_position)

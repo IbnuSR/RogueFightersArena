@@ -1,0 +1,122 @@
+[gd_scene format=3 uid="uid://b817ouqqeyiem"]
+
+[node name="OverlayLayer" type="CanvasLayer" unique_id=10612781]
+layer = 10
+
+[node name="KOLabel" type="Label" parent="." unique_id=1411716110]
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -400.0
+offset_top = -120.0
+offset_right = 400.0
+offset_bottom = 120.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_colors/font_color = Color(1, 0.15, 0.1, 1)
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 28
+theme_override_font_sizes/font_size = 160
+text = "K.O.!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="PauseMenu" type="Control" parent="." unique_id=692595568]
+process_mode = 3
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="PauseMenu" unique_id=981723783]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.65)
+
+[node name="Center" type="CenterContainer" parent="PauseMenu" unique_id=1537154598]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="PauseMenu/Center" unique_id=1400199380]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="PauseMenu/Center/Panel" unique_id=595483349]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="Title" type="Label" parent="PauseMenu/Center/Panel/VBox" unique_id=1849506210]
+layout_mode = 2
+theme_override_font_sizes/font_size = 48
+text = "PAUSE"
+horizontal_alignment = 1
+
+[node name="BtnResume" type="Button" parent="PauseMenu/Center/Panel/VBox" unique_id=672004095]
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "LANJUTKAN (ESC)"
+
+[node name="BtnRestart" type="Button" parent="PauseMenu/Center/Panel/VBox" unique_id=802041947]
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "ULANGI PERTANDINGAN"
+
+[node name="BtnMenu" type="Button" parent="PauseMenu/Center/Panel/VBox" unique_id=2029400465]
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MENU UTAMA"
+
+[node name="GameOverMenu" type="Control" parent="." unique_id=1843280756]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="Dim" type="ColorRect" parent="GameOverMenu" unique_id=661745909]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+color = Color(0, 0, 0, 0.7)
+
+[node name="Center" type="CenterContainer" parent="GameOverMenu" unique_id=355977372]
+layout_mode = 0
+anchor_right = 1.0
+anchor_bottom = 1.0
+
+[node name="Panel" type="PanelContainer" parent="GameOverMenu/Center" unique_id=1914330286]
+layout_mode = 2
+
+[node name="VBox" type="VBoxContainer" parent="GameOverMenu/Center/Panel" unique_id=1340276694]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="WinnerLabel" type="Label" parent="GameOverMenu/Center/Panel/VBox" unique_id=1002106229]
+layout_mode = 2
+theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
+theme_override_constants/outline_size = 14
+theme_override_font_sizes/font_size = 56
+text = "PEMAIN 1 MENANG!"
+horizontal_alignment = 1
+vertical_alignment = 1
+
+[node name="BtnRematch" type="Button" parent="GameOverMenu/Center/Panel/VBox" unique_id=1820200363]
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MAIN LAGI (R)"
+
+[node name="BtnGoMenu" type="Button" parent="GameOverMenu/Center/Panel/VBox" unique_id=1951806007]
+custom_minimum_size = Vector2(320, 52)
+layout_mode = 2
+theme_override_font_sizes/font_size = 22
+text = "MENU UTAMA (M)"
