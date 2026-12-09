@@ -83,9 +83,9 @@ func _run() -> void:
 	_check(sel.get("_step") == 2, "langkah 2: pilih lawan")
 	sel._on_pick("shinobi")
 	sel._on_start()
-	await _wait_until_rt(func(): return current_scene != null and current_scene.name == "ArenaTest")
+	await _wait_until_rt(func(): return current_scene != null and current_scene.scene_file_path == "res://arenas/free_battle/arena_free.tscn")
 	var arena = current_scene
-	_check(arena != null and arena.name == "ArenaTest", "arena terbuka setelah pilih lawan")
+	_check(arena != null and arena.scene_file_path == "res://arenas/free_battle/arena_free.tscn", "arena terbuka setelah pilih lawan")
 	var f1 = arena.get_node("Fighter")
 	var f2 = arena.get_node("Fighter2")
 	_check(f1.get_node("Sprite").sprite_frames.get_animation_names().size() == 10, "P1 punya 10 animasi")
@@ -100,14 +100,10 @@ func _run() -> void:
 	var bg: Sprite2D = arena.get_node("Background")
 	_check(bg != null, "node Background ada")
 	if bg:
-		# Paksa ulang di state awal free-battle supaya random + visible
-		arena._free_battle_started = false
-		arena.bg_index = 0
+		# Free battle memakai background/video yang dipasang di scene.
 		arena._set_background()
 		_check(bg.visible, "Background.visible = true di free-battle")
 		_check(bg.texture != null, "Background.texture ter-set (bukan abu-abu kosong)")
-		_check(arena.list_background.size() > 0,
-			"list_background berisi %d" % arena.list_background.size())
 
 	# 3. Simulasi K.O. -> ronde selesai -> menang 2x -> game over
 	arena.round_active = true
