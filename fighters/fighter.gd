@@ -24,10 +24,18 @@ var spd_mult: float = 1.0
 const CHARACTERS := {
 	"samurai": {
 		"folder": "res://assets/fighters/fighter_samurai",
+		"frame_h": 256,
+		"sprite_scale": 1.0,
+		"feet_y": 245,
+		# Attack 3 digambar lebih kecil; scale 1.25 menyamakan tinggi badan
+		# dengan animasi lain. Posisi Y dihitung dari titik kaki (feet_y=245)
+		# supaya telapak tetap menapak di titik tanah yang sama.
+		"anim_fix": {"attack_3": [1.25, -156.3]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"attack_1": [7, 110], "attack_2": [5, 102], "attack_3": [3, 128],
-			"dead": [3, 128], "hurt": [2, 128], "idle": [6, 128],
-			"jump": [12, 128], "run": [8, 128], "shield": [2, 128], "walk": [8, 128],
+			"attack_1": [4, 256], "attack_2": [4, 256], "attack_3": [4, 256],
+			"dead": [4, 256], "hurt": [4, 256], "idle": [4, 256],
+			"jump": [4, 256], "run": [4, 256], "shield": [4, 256], "walk": [4, 256],
 		},
 	},
 	"shinobi": {
@@ -78,20 +86,22 @@ const CHARACTERS := {
 	"dmitri": {
 		"folder": "res://assets/fighters/fighter_dmitri",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.0,
+		"feet_y": 245,
 		"stats": {"hp": 140, "dmg": 1.2, "spd": 0.85},
+		"anim_fix": {"walk": [1.0, -140.0], "run": [1.0, -140.0], "jump": [1.0, -140.0], "attack_1": [1.0, -140.0], "attack_2": [1.0, -140.0], "attack_3": [1.0, -140.0], "shield": [1.0, -140.0], "hurt": [1.0, -140.0], "dead": [1.0, -140.0]},
+		"anim_speeds": {"idle": 5.0, "walk": 8.0, "run": 9.0, "jump": 7.0, "attack_1": 8.0, "attack_2": 6.0, "attack_3": 5.0, "shield": 7.0, "hurt": 7.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 256],
-			"walk": [8, 256],
-			"run": [8, 256],
-			"jump": [5, 256],
-			"attack_1": [6, 256],
-			"attack_2": [6, 256],
-			"attack_3": [5, 256],
-			"shield": [6, 256],
-			"hurt": [6, 256],
-			"dead": [6, 256],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"lin": {
@@ -140,7 +150,7 @@ const CHARACTERS := {
 		"feet_y": 256,
 		"stats": {"hp": 95, "dmg": 1.0, "spd": 1.05},
 		"anim_fix": {"walk": [1.039, -143.0], "run": [1.039, -127.4], "jump": [1.039, -118.1], "attack_1": [1.039, -143.0], "attack_2": [1.039, -143.0], "attack_3": [1.039, -140.9], "shield": [1.039, -143.0], "hurt": [1.039, -143.0], "dead": [1.385, -187.2]},
-		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 4.0, "hurt": 8.0, "dead": 5.0},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 12.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
 			"idle": [4, 256],
 			"walk": [4, 256],
@@ -179,41 +189,43 @@ const CHARACTERS := {
 	"han": {
 		"folder": "res://assets/fighters/fighter_han",
 		"frame_h": 256,
-		"sprite_scale": 1.286,
-		"feet_y": 251,
+		"sprite_scale": 1.267,
+		"feet_y": 241,
 		"stats": {"hp": 90, "dmg": 1.0, "spd": 1.1},
-		"anim_fix": {"walk": [1.286, -138.6], "run": [1.479, -144.6], "jump": [1.065, -140.4], "attack_1": [1.286, -154.0], "attack_2": [1.062, -139.6], "attack_3": [1.286, -110.3], "shield": [1.016, -136.0], "hurt": [1.286, -139.9], "dead": [1.286, -150.2]},
+		"anim_fix": {"walk": [1.267, -152.5], "run": [1.267, -150.0], "jump": [1.267, -149.4], "attack_1": [1.267, -148.7], "attack_2": [1.267, -151.2], "attack_3": [1.267, -152.5], "shield": [1.267, -151.2], "hurt": [1.267, -151.2], "dead": [1.267, -143.6]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 129],
-			"walk": [12, 138],
-			"run": [6, 140],
-			"jump": [7, 207],
-			"attack_1": [11, 140],
-			"attack_2": [11, 267],
-			"attack_3": [11, 228],
-			"shield": [4, 188],
-			"hurt": [4, 140],
-			"dead": [4, 140],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"valeria": {
 		"folder": "res://assets/fighters/fighter_valeria",
 		"frame_h": 256,
-		"sprite_scale": 1.080,
-		"feet_y": 248,
+		"sprite_scale": 1.154,
+		"feet_y": 245,
 		"stats": {"hp": 95, "dmg": 1.05, "spd": 1.1},
-		"anim_fix": {"walk": [1.08, -136.4], "run": [1.242, -126.7], "jump": [1.08, -136.4], "attack_1": [1.08, -135.8], "attack_2": [1.458, -101.1], "attack_3": [1.458, -56.7], "shield": [1.08, -111.5], "hurt": [1.08, -131.0], "dead": [1.08, -121.2]},
+		"anim_fix": {"walk": [1.154, -144.4], "run": [1.154, -140.9], "jump": [1.154, -137.5], "attack_1": [1.154, -144.4], "attack_2": [1.154, -144.4], "attack_3": [1.154, -144.4], "shield": [1.154, -144.4], "hurt": [1.154, -144.4], "dead": [1.154, -144.4]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 140],
-			"walk": [12, 140],
-			"run": [6, 140],
-			"jump": [7, 182],
-			"attack_1": [11, 140],
-			"attack_2": [11, 138],
-			"attack_3": [11, 140],
-			"shield": [4, 132],
-			"hurt": [4, 137],
-			"dead": [4, 209],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"anika": {
@@ -241,20 +253,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/fighters/fighter_buruh",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.195,
+		"feet_y": 245,
 		"stats": {"hp": 120, "dmg": 1.1, "spd": 0.8},
+		"anim_fix": {"walk": [1.195, -150.0], "run": [1.195, -150.0], "jump": [1.195, -150.0], "attack_1": [1.195, -150.0], "attack_2": [1.195, -150.0], "attack_3": [1.195, -150.0], "shield": [1.195, -150.0], "hurt": [1.195, -150.0], "dead": [1.195, -150.0]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [8, 320],
-			"walk": [12, 320],
-			"run": [12, 320],
-			"jump": [16, 320],
-			"attack_1": [10, 320],
-			"attack_2": [8, 320],
-			"attack_3": [6, 320],
-			"shield": [4, 320],
-			"hurt": [4, 320],
-			"dead": [5, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"penyelundup": {
@@ -263,20 +277,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/fighters/fighter_penyelundup",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.159,
+		"feet_y": 245,
 		"stats": {"hp": 85, "dmg": 0.9, "spd": 1.2},
+		"anim_fix": {"walk": [1.159, -151.4], "run": [1.159, -150.8], "jump": [1.159, -150.8], "attack_1": [1.159, -150.8], "attack_2": [1.159, -150.8], "attack_3": [1.159, -150.8], "shield": [1.159, -150.8], "hurt": [1.159, -150.8], "dead": [1.159, -150.8]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [8, 320],
-			"walk": [12, 320],
-			"run": [12, 320],
-			"jump": [16, 320],
-			"attack_1": [10, 320],
-			"attack_2": [8, 320],
-			"attack_3": [6, 320],
-			"shield": [4, 320],
-			"hurt": [4, 320],
-			"dead": [5, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"geng_jalanan": {
@@ -285,20 +301,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/fighters/fighter_geng",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.159,
+		"feet_y": 245,
 		"stats": {"hp": 95, "dmg": 1.0, "spd": 1.0},
+		"anim_fix": {"walk": [1.159, -151.4], "run": [1.159, -151.4], "jump": [1.159, -151.4], "attack_1": [1.159, -151.4], "attack_2": [1.159, -151.4], "attack_3": [1.159, -151.4], "shield": [1.159, -151.4], "hurt": [1.159, -151.4], "dead": [1.159, -151.4]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [8, 320],
-			"walk": [12, 320],
-			"run": [12, 320],
-			"jump": [16, 320],
-			"attack_1": [10, 320],
-			"attack_2": [8, 320],
-			"attack_3": [6, 320],
-			"shield": [4, 320],
-			"hurt": [4, 320],
-			"dead": [5, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"akrobat": {
@@ -307,20 +325,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/fighters/fighter_akrobat",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.159,
+		"feet_y": 245,
 		"stats": {"hp": 85, "dmg": 0.9, "spd": 1.25},
+		"anim_fix": {"walk": [1.159, -151.4], "run": [1.159, -151.4], "jump": [1.159, -151.4], "attack_1": [1.159, -151.4], "attack_2": [1.159, -151.4], "attack_3": [1.159, -151.4], "shield": [1.159, -151.4], "hurt": [1.159, -151.4], "dead": [1.159, -151.4]},
+		"anim_speeds": {"idle": 4.0, "walk": 10.0, "run": 12.0, "jump": 8.0, "attack_1": 14.0, "attack_2": 11.0, "attack_3": 8.0, "shield": 10.0, "hurt": 10.0, "dead": 5.0},
 		"frames": {
-			"idle": [8, 320],
-			"walk": [12, 320],
-			"run": [12, 320],
-			"jump": [16, 320],
-			"attack_1": [10, 320],
-			"attack_2": [8, 320],
-			"attack_3": [6, 320],
-			"shield": [4, 320],
-			"hurt": [4, 320],
-			"dead": [5, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"murid_dojo": {
@@ -351,20 +371,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/fighters/fighter_pengawal",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.159,
+		"feet_y": 245,
 		"stats": {"hp": 115, "dmg": 1.1, "spd": 1.0},
+		"anim_fix": {"walk": [1.159, -151.4], "run": [1.159, -151.4], "jump": [1.159, -151.4], "attack_1": [1.159, -151.4], "attack_2": [1.159, -151.4], "attack_3": [1.159, -151.4], "shield": [1.159, -151.4], "hurt": [1.159, -151.4], "dead": [1.159, -151.4]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [8, 320],
-			"walk": [12, 320],
-			"run": [12, 320],
-			"jump": [16, 320],
-			"attack_1": [10, 320],
-			"attack_2": [8, 320],
-			"attack_3": [6, 320],
-			"shield": [4, 320],
-			"hurt": [4, 320],
-			"dead": [5, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"kapten_brak": {
@@ -404,20 +426,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/bosses/boss_ular_neon",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.039,
+		"feet_y": 251,
 		"stats": {"hp": 130, "dmg": 1.1, "spd": 1.3},
+		"anim_fix": {"walk": [1.039, -138.3], "run": [1.039, -136.2], "jump": [1.039, -107.9], "attack_1": [1.039, -133.7], "attack_2": [1.039, -112.0], "attack_3": [1.039, -104.2], "shield": [1.039, -133.7], "hurt": [1.039, -138.3], "dead": [1.039, -38.7]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 12.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 320],
-			"walk": [8, 320],
-			"run": [8, 320],
-			"jump": [12, 320],
-		"attack_1": [4, 256],
-		"attack_2": [4, 256],
-		"attack_3": [4, 256],
-			"shield": [2, 320],
-			"hurt": [2, 320],
-			"dead": [3, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"guru_sunyi": {
@@ -426,20 +450,22 @@ const CHARACTERS := {
 		# scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/bosses/boss_guru_sunyi",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.194,
+		"feet_y": 246,
 		"stats": {"hp": 150, "dmg": 1.1, "spd": 0.95},
+		"anim_fix": {"walk": [1.194, -150.4], "run": [1.194, -150.4], "jump": [1.194, -150.4], "attack_1": [1.194, -150.4], "attack_2": [1.194, -150.4], "attack_3": [1.194, -150.4], "shield": [1.194, -150.4], "hurt": [1.194, -150.4], "dead": [1.194, -150.4]},
+		"anim_speeds": {"idle": 4.0, "walk": 8.0, "run": 10.0, "jump": 6.0, "attack_1": 12.0, "attack_2": 9.0, "attack_3": 6.0, "shield": 8.0, "hurt": 8.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 320],
-			"walk": [8, 320],
-			"run": [8, 320],
-			"jump": [12, 320],
-			"attack_1": [7, 320],
-			"attack_2": [5, 320],
-			"attack_3": [3, 320],
-			"shield": [2, 320],
-			"hurt": [2, 320],
-			"dead": [3, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 	"alaric_voss": {
@@ -448,20 +474,22 @@ const CHARACTERS := {
 		# Badan 220 px, scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/bosses/boss_alaric_voss",
 		"frame_h": 256,
-		"sprite_scale": 1.091,
-		"feet_y": 256,
+		"sprite_scale": 1.0,
+		"feet_y": 245,
 		"stats": {"hp": 200, "dmg": 1.3, "spd": 1.0},
+		"anim_fix": {"walk": [1.0, -140.0], "run": [1.0, -140.0], "jump": [1.0, -140.0], "attack_1": [1.0, -140.0], "attack_2": [1.0, -140.0], "attack_3": [1.0, -140.0], "shield": [1.0, -140.0], "hurt": [1.0, -140.0], "dead": [1.0, -140.0]},
+		"anim_speeds": {"idle": 5.0, "walk": 8.0, "run": 9.0, "jump": 7.0, "attack_1": 8.0, "attack_2": 6.0, "attack_3": 6.0, "shield": 7.0, "hurt": 7.0, "dead": 5.0},
 		"frames": {
-			"idle": [6, 320],
-			"walk": [8, 320],
-			"run": [8, 320],
-			"jump": [12, 320],
-			"attack_1": [7, 320],
-			"attack_2": [5, 320],
-			"attack_3": [3, 320],
-			"shield": [2, 320],
-			"hurt": [2, 320],
-			"dead": [3, 320],
+			"idle": [4, 256],
+			"walk": [4, 256],
+			"run": [4, 256],
+			"jump": [4, 256],
+			"attack_1": [4, 256],
+			"attack_2": [4, 256],
+			"attack_3": [4, 256],
+			"shield": [4, 256],
+			"hurt": [4, 256],
+			"dead": [4, 256],
 		},
 	},
 }
@@ -495,10 +523,6 @@ const BODY_WIDTH := 80.0
 @onready var hitbox_visual: ColorRect = $Hitbox/ColorRect
 @onready var sprite: AnimatedSprite2D = $Sprite
 
-
-# POSISI AWAL KARAKTER
-var spawn_position: Vector2
-var spawn_facing: int = 1
 var health: int
 var facing := 1
 var is_crouching := false
@@ -559,12 +583,7 @@ var input_state := {
 	"special": false, "throw": false,
 }
 
-
 func _ready() -> void:
-	# Simpan posisi awal karakter dari scene.
-	spawn_position = global_position
-	spawn_facing = facing
-
 	set_character(character_id)
 	shape_node.shape = shape_node.shape.duplicate()
 	hitbox_shape.shape = hitbox_shape.shape.duplicate()
@@ -576,8 +595,6 @@ func _ready() -> void:
 
 	if body: body.visible = false
 	if nose: nose.visible = false
-
-	print("SPAWN ", name, ": ", spawn_position)
 
 
 # Membangun SpriteFrames dari folder karakter (dipakai untuk ganti samurai/shinobi)
@@ -1189,72 +1206,39 @@ func start_fighting():
 	can_fight = true
 
 
-
-# =========================================================
-# RESET PETARUNG UNTUK RONDE BARU
-# =========================================================
-
+# Fungsi untuk mereset petarung di awal ronde baru
 func reset_for_next_round():
-
-	# Reset status pertarungan.
 	health = max_health
 	is_dead = false
 	is_attacking = false
 	attack_active = false
 	is_hurt = false
-	can_fight = false
-
-	# Kembalikan posisi awal karakter.
-	global_position = spawn_position
+	can_fight = false # Akan diaktifkan lagi oleh arena saat countdown selesai
 	velocity = Vector2.ZERO
-
-	# Reset hitbox.
 	hitbox.monitoring = false
-	already_hit.clear()
-	current_damage = 0
-
-	# Reset seluruh input.
-	for action in input_state:
-		input_state[action] = false
-
-	# Reset mekanik pertarungan.
+	# Reset semua state mekanik GDD v2.0 (meter & kombo tidak dibawa ke ronde baru).
 	meter = 0.0
 	combo_count = 0
 	last_combo = 0
-
 	hitstun_timer = 0.0
 	blockstun_timer = 0.0
 	knockback_timer = 0.0
 	throw_cd = 0.0
 	combo_reset_timer = 0.0
 	block_hold_time = 0.0
-
 	counter_buff = false
 	stance_name = "menyerang"
-
 	current_attack_name = ""
 	current_is_special = false
 	current_is_crouch_attack = false
-
 	_special_flash_timer = 0.0
-
-	# Reset posisi badan.
 	_set_crouch(false)
-
-	# Reset arah hadap karakter.
-	facing = spawn_facing
-	_update_facing()
-	_apply_facing()
-
-	sprite.flip_h = (facing == -1)
 	sprite.modulate = Color.WHITE
-
-	# Reset tampilan HUD.
 	meter_changed.emit(0.0)
 	combo_changed.emit(0)
+
+	# Update UI bar nyawa
 	health_changed.emit(health, max_health)
 
-	# Kembalikan animasi ke idle.
+	# Kembalikan animasi ke idle
 	_play_safe("idle")
-
-	print("RESET ", name, ": ", global_position)
