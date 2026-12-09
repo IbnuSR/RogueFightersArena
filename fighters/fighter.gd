@@ -474,10 +474,10 @@ const CHARACTERS := {
 		# Badan 220 px, scale 240/220 = 1.091, kaki y=256, tanpa anim_fix.
 		"folder": "res://assets/bosses/boss_alaric_voss",
 		"frame_h": 256,
-		"sprite_scale": 1.0,
+		"sprite_scale": 1.35,
 		"feet_y": 245,
 		"stats": {"hp": 200, "dmg": 1.3, "spd": 1.0},
-		"anim_fix": {"walk": [1.0, -140.0], "run": [1.0, -140.0], "jump": [1.0, -140.0], "attack_1": [1.0, -140.0], "attack_2": [1.0, -140.0], "attack_3": [1.0, -140.0], "shield": [1.0, -140.0], "hurt": [1.0, -140.0], "dead": [1.0, -140.0]},
+		"anim_fix": {"walk": [1.35, -189.0], "run": [1.35, -189.0], "jump": [1.35, -189.0], "attack_1": [1.35, -189.0], "attack_2": [1.35, -189.0], "attack_3": [1.35, -189.0], "shield": [1.35, -189.0], "hurt": [1.35, -189.0], "dead": [1.35, -189.0]},
 		"anim_speeds": {"idle": 5.0, "walk": 8.0, "run": 9.0, "jump": 7.0, "attack_1": 8.0, "attack_2": 6.0, "attack_3": 6.0, "shield": 7.0, "hurt": 7.0, "dead": 5.0},
 		"frames": {
 			"idle": [4, 256],
