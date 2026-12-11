@@ -57,3 +57,27 @@ Asli: https://opengameart.org/sites/default/files/RPGsounds_Kenney.zip
 - File SFX per karakter di `character_moves/` dan `character_attacks/` adalah
   **turunan prosedural** (pitch/tempo/filter per karakter & gerakan) dari file di
   folder ini, di-generate oleh `tools/generate_nonvocal_sfx.py` (FFmpeg).
+## Rombak total SFX karakter (2026-12-11)
+
+Semua file di `character_moves/` (198) dan `character_attacks/` (66) dibuat ulang
+dari sumber CC0 berikut, dilapisi grunt/teriakan jurus, dinormalisasi (loudnorm
+-16 LUFS) dan di-encode OGG Vorbis. Palet per karakter disesuaikan senjata/gaya
+(samurai katana+sandal kayu, shinobi kunai senyap, tyrone tinju, nok muay thai,
+dmitri sambo, valeria luchadora, han aura, guru_sunyi telapak+air, alaric_voss
+energi gelap, ular_neon listrik, kapten_brak besi, dst). Skrip pembangunan
+disimpan di workspace Muse (`sfx_overhaul/build_batch1.py`, `build_batch2.py`).
+
+Sumber tambahan (semua CC0 / Public Domain, bebas komersial tanpa kredit):
+- Kenney Impact Sounds, RPG Audio, Digital Audio, Sci-fi Sounds, Voiceover Pack
+  (kenney.nl, License.txt CC0 di tiap paket)
+- OpenGameArt "150 Combat Sound Effects" (CC0, LICENSES.txt)
+- OpenGameArt RPG Sound Pack (artisticdude, CC0)
+- OpenGameArt "25 sounds from Avalanche minigame" (fvcalderan, CC0)
+- OpenGameArt grunt pria 15 file (qubodup, CC0)
+- OpenGameArt grunt wanita (CC0, di-slice jadi 7 potongan)
+- OpenGameArt death/pain grunts pria (CC0)
+
+Catatan: file lama di folder ini (sfx_pack) tetap dipertahankan sebagai bahan
+mentah; turunan prosedural lama di character_moves/character_attacks sudah
+digantikan hasil rombak ini.
+
