@@ -40,10 +40,13 @@ const CHARACTERS := {
 	},
 	"shinobi": {
 		"folder": "res://assets/enemies/enemy_shinobi",
+		"frame_h": 256,
+		"sprite_scale": 1.154,
+		"feet_y": 245,
 		"frames": {
-			"attack_1": [5, 128], "attack_2": [4, 96], "attack_3": [4, 128],
-			"dead": [4, 128], "hurt": [2, 128], "idle": [6, 128],
-			"jump": [12, 128], "run": [8, 128], "shield": [4, 128], "walk": [8, 128],
+			"idle": [4, 256], "walk": [4, 256], "run": [4, 256], "jump": [4, 256],
+			"attack_1": [4, 256], "attack_2": [4, 256], "attack_3": [4, 256],
+			"shield": [4, 256], "hurt": [4, 256], "dead": [4, 256],
 		},
 	},
 	"arga": {
