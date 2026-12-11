@@ -149,8 +149,8 @@ func _set_background() -> void:
 	video_background.paused = false
 
 	# Pilih background secara acak dari chapter 1-4.
-	var selected_bg: String := bg_paths[chosen_idx]
-	var selected_video: String := bg_video_paths[chosen_idx]
+	var selected_bg: String = bg_paths[chosen_idx]
+	var selected_video: String = bg_video_paths[chosen_idx]
 
 	if ResourceLoader.exists(selected_bg):
 		background.texture = load(selected_bg) as Texture2D
