@@ -1,11 +1,11 @@
 [gd_scene format=3 uid="uid://b574grt18wsal"]
 
-[ext_resource type="Script" path="res://scripts/main_menu/stage/chapter_3.gd" id="1_gw8bl"]
+[ext_resource type="Script" uid="uid://dtmvshks0jnsh" path="res://scripts/main_menu/stage/chapter_3.gd" id="1_gw8bl"]
 [ext_resource type="VideoStream" uid="uid://6si40gy8ojmo" path="res://assets/backgrounds/video/chapter3.ogv" id="2_s6i26"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter3/stage1_buka.png" id="3_yr3q5"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter3/stage2_buka.png" id="4_7wcgp"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter3/stage3_buka.png" id="5_nlldf"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter3/stage4_buka.png" id="6_mk7wx"]
+[ext_resource type="Texture2D" uid="uid://duk1skytaklgi" path="res://assets/image/chapter3/stage1_buka.png" id="3_yr3q5"]
+[ext_resource type="Texture2D" uid="uid://ccwq0e8hfwvdd" path="res://assets/image/chapter3/stage2_buka.png" id="4_7wcgp"]
+[ext_resource type="Texture2D" uid="uid://boty40ya38h6t" path="res://assets/image/chapter3/stage3_buka.png" id="5_nlldf"]
+[ext_resource type="Texture2D" uid="uid://cjp2num2i3jmi" path="res://assets/image/chapter3/stage4_buka.png" id="6_mk7wx"]
 [ext_resource type="Texture2D" uid="uid://d05f5164yio4k" path="res://assets/chapter/tombol kembali chapter 2.png" id="7_4prt8"]
 
 [node name="Chapter3" type="Control" unique_id=1135583915]

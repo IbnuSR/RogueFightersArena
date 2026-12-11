@@ -1,12 +1,12 @@
 [gd_scene format=3 uid="uid://bmtsfc7bwyx3u"]
 
-[ext_resource type="Script" path="res://scripts/main_menu/stage/chapter_3.gd" id="1_v75rc"]
+[ext_resource type="Script" uid="uid://dtmvshks0jnsh" path="res://scripts/main_menu/stage/chapter_3.gd" id="1_v75rc"]
 [ext_resource type="VideoStream" uid="uid://dm61ud84cyknp" path="res://assets/backgrounds/video/chapter4.ogv" id="2_ad2li"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage1_buka.png" id="3_3l5lb"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage2_buka.png" id="4_42e0v"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage3_buka.png" id="5_ol7vg"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter4/stage4_buka.png" id="6_gxdxg"]
-[ext_resource type="Texture2D" path="res://assets/image/chapter4/kembali.png" id="7_yy4qy"]
+[ext_resource type="Texture2D" uid="uid://c2rfmfr42eixv" path="res://assets/image/chapter4/stage1_buka.png" id="3_3l5lb"]
+[ext_resource type="Texture2D" uid="uid://bmaw41vcvbnio" path="res://assets/image/chapter4/stage2_buka.png" id="4_42e0v"]
+[ext_resource type="Texture2D" uid="uid://ckaajvn1cuos7" path="res://assets/image/chapter4/stage3_buka.png" id="5_ol7vg"]
+[ext_resource type="Texture2D" uid="uid://s5iqo64ro87n" path="res://assets/image/chapter4/stage4_buka.png" id="6_gxdxg"]
+[ext_resource type="Texture2D" uid="uid://dk6lv5ownt2vp" path="res://assets/image/chapter4/kembali.png" id="7_yy4qy"]
 
 [node name="Chapter4" type="Control" unique_id=1135583915]
 layout_mode = 3

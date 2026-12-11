@@ -848,15 +848,49 @@ func _apply_anim_fix(anim_name: String):
 		sprite.position.y = base_pos_y
 
 
+
 func _update_facing() -> void:
-	if is_attacking: return
-	if not is_instance_valid(opponent):
-		_find_opponent()
-		if not is_instance_valid(opponent): return
-	var new_facing := 1 if opponent.global_position.x >= global_position.x else -1
+	# Jangan membalik badan saat sedang menyerang
+	# atau terkena serangan.
+	if is_attacking or is_dead or is_hurt:
+		return
+
+	if knockback_timer > 0.0 or blockstun_timer > 0.0:
+		return
+
+	var new_facing: int = facing
+
+	# Saat menyerang atau menangkis, hadapkan ke lawan.
+	var combat_input: bool = (
+		input_state["attack_1"]
+		or input_state["attack_2"]
+		or input_state["attack_3"]
+		or input_state["special"]
+		or input_state["throw"]
+		or input_state["block"]
+	)
+
+	if combat_input:
+		if not is_instance_valid(opponent):
+			_find_opponent()
+
+		if is_instance_valid(opponent):
+			new_facing = 1 if opponent.global_position.x >= global_position.x else -1
+
+	# Saat berjalan, hadapkan sesuai tombol arah.
+	elif input_state["left"] and not input_state["right"]:
+		new_facing = -1
+
+	elif input_state["right"] and not input_state["left"]:
+		new_facing = 1
+
+	# Terapkan perubahan arah hadap.
 	if new_facing != facing:
 		facing = new_facing
 		_apply_facing()
+
+	sprite.flip_h = (facing == -1)
+
 
 
 func _find_opponent() -> void:
