@@ -81,3 +81,10 @@ Catatan: file lama di folder ini (sfx_pack) tetap dipertahankan sebagai bahan
 mentah; turunan prosedural lama di character_moves/character_attacks sudah
 digantikan hasil rombak ini.
 
+
+Catatan revisi (2026-12-11, hari yang sama): atas keputusan pemilik proyek,
+seluruh SFX karakter dibuat ulang TANPA vokal/grunt â€” murni efek suara yang
+dimantapkan (bass boost ringan, kompresi, sub-thump tambahan pada attack_3,
+hurt, dan dead; loudnorm -15 LUFS). Sumber CC0 yang sama seperti di atas,
+minus sumber grunt.
+
