@@ -88,3 +88,22 @@ dimantapkan (bass boost ringan, kompresi, sub-thump tambahan pada attack_3,
 hurt, dan dead; loudnorm -15 LUFS). Sumber CC0 yang sama seperti di atas,
 minus sumber grunt.
 
+
+## Rombak SFX global (2026-12-12)
+
+25 file di assets/audio/ (swing, swing_heavy, hit, hit_heavy, block,
+jump, land, ko, bell, ui_click, ui_hover, ui_select, countdown,
+round_1, round_2, round_3, final_round, ready, fight, winner,
+you_win, you_lose, game_over, round_win, choose_your_character)
+dibuat ulang dari sumber CC0 yang sama (Kenney Impact, Kenney Digital,
+Kenney Voiceover untuk announcer, OpenGameArt 150 Combat) dengan
+rantai pemantapan yang sama (bass, kompresi, sub-thump pada
+hit_heavy/ko, loudnorm -15 LUFS; UI -16 LUFS). Announcer memakai
+suara manusia Kenney Voiceover; round_1/2/3 dirangkai dari potongan
+"round" + angka, fight memakai "go" + denting lonceng.
+choose_your_character dibuat dengan TTS (Muse) lalu diproses
+pitch-down ringan + rantai yang sama. File .wav lama bernama sama
+(countdown, swing, swing_heavy, ui_click, ui_hover, ui_select)
+dihapus agar .ogg baru yang terbaca audio_manager.gd. BGM tidak
+diubah.
+
