@@ -8,7 +8,6 @@
 [ext_resource type="Texture2D" uid="uid://corjspncw3boh" path="res://assets/ui/touch/BtnAtk2.png" id="7_ooshg"]
 [ext_resource type="Texture2D" uid="uid://dtdomrv2gcugh" path="res://assets/ui/touch/BtnAtk3.png" id="8_f1nk2"]
 [ext_resource type="Texture2D" uid="uid://btpap46706gnx" path="res://assets/ui/touch/BtnPause.png" id="10_770dv"]
-[ext_resource type="Texture2D" uid="uid://501sqf0h42dh" path="res://assets/ui/touch/BtnSpecial.png" id="10_n8lxh"]
 
 [node name="TouchControls" type="CanvasLayer" unique_id=1052038378]
 layer = 50
@@ -70,8 +69,3 @@ scale = Vector2(0.1, 0.1)
 texture_normal = ExtResource("10_770dv")
 action = "pause"
 
-[node name="BtnSpecial" type="TouchScreenButton" parent="Control" unique_id=1674722564]
-position = Vector2(1127, 301.00003)
-scale = Vector2(0.25, 0.25)
-texture_normal = ExtResource("10_n8lxh")
-action = "p1_special"

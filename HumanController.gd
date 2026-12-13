@@ -17,5 +17,4 @@ func _process(delta: float) -> void:
 	fighter.input_state["attack_1"] = Input.is_action_just_pressed(input_prefix + "_attack_1")
 	fighter.input_state["attack_2"] = Input.is_action_just_pressed(input_prefix + "_attack_2")
 	fighter.input_state["attack_3"] = Input.is_action_just_pressed(input_prefix + "_attack_3")
-	fighter.input_state["special"] = Input.is_action_just_pressed(input_prefix + "_special")
 	fighter.input_state["throw"] = Input.is_action_just_pressed(input_prefix + "_throw")
