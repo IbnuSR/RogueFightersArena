@@ -180,6 +180,8 @@ func _enter_tree() -> void:
 
 
 func _ready() -> void:
+	get_viewport().size_changed.connect(_on_viewport_resized)
+	_apply_responsive_background.call_deferred()
 
 	Engine.time_scale = 1.0
 	get_tree().paused = false
@@ -332,6 +334,22 @@ func _face_fighters() -> void:
 # =========================================================
 # SIGNAL FIGHTER
 # =========================================================
+
+# Background gambar menutupi seluruh layar (cover) di semua ukuran HP.
+func _apply_responsive_background() -> void:
+	if background == null or background.texture == null:
+		return
+	var vp := get_viewport_rect().size
+	var tex_size := background.texture.get_size()
+	if tex_size.x <= 0.0 or tex_size.y <= 0.0:
+		return
+	var s := maxf(vp.x / tex_size.x, vp.y / tex_size.y)
+	background.scale = Vector2(s, s)
+	background.position = Vector2(640.0, 360.0)
+
+
+func _on_viewport_resized() -> void:
+	_apply_responsive_background()
 
 func _setup_fighter_signals() -> void:
 

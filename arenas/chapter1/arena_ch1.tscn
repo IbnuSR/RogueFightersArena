@@ -18,6 +18,7 @@
 [ext_resource type="PackedScene" uid="uid://csyvawtwudbuh" path="res://arenas/components/hud.tscn" id="15_lr6kw"]
 [ext_resource type="PackedScene" uid="uid://b817ouqqeyiem" path="res://arenas/components/overlay_layer.tscn" id="16_urfp8"]
 [ext_resource type="PackedScene" uid="uid://b33o1fxd63203" path="res://arenas/components/ground.tscn" id="18_eyyrj"]
+[ext_resource type="Script" path="res://scripts/ui/video_cover.gd" id="vc_cover"]
 
 [sub_resource type="AtlasTexture" id="AtlasTexture_ck77u"]
 atlas = ExtResource("4_eyyrj")
@@ -579,6 +580,8 @@ position = Vector2(640, 360)
 scale = Vector2(0.5, 0.5)
 
 [node name="VideoBackground" type="VideoStreamPlayer" parent="." unique_id=1649730483]
+script = ExtResource("vc_cover")
+use_world_center = true
 z_index = -2
 offset_right = 1280.0
 offset_bottom = 720.0

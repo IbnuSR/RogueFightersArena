@@ -8,8 +8,10 @@
 [ext_resource type="Texture2D" uid="uid://corjspncw3boh" path="res://assets/ui/touch/BtnAtk2.png" id="7_ooshg"]
 [ext_resource type="Texture2D" uid="uid://dtdomrv2gcugh" path="res://assets/ui/touch/BtnAtk3.png" id="8_f1nk2"]
 [ext_resource type="Texture2D" uid="uid://btpap46706gnx" path="res://assets/ui/touch/BtnPause.png" id="10_770dv"]
+[ext_resource type="Script" path="res://ui/touch_controls/touch_controls.gd" id="tc_resp"]
 
 [node name="TouchControls" type="CanvasLayer" unique_id=1052038378]
+script = ExtResource("tc_resp")
 layer = 50
 
 [node name="Control" type="Control" parent="." unique_id=182961219]

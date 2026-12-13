@@ -30,6 +30,7 @@ window/size/viewport_height=720
 window/hdr/request_hdr_output=true
 window/stretch/mode="canvas_items"
 window/stretch/aspect="expand"
+window/handheld/orientation="landscape"
 
 [input]
 

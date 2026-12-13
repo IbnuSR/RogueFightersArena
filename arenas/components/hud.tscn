@@ -1,6 +1,7 @@
 [gd_scene format=3 uid="uid://csyvawtwudbuh"]
 
 [ext_resource type="Texture2D" uid="uid://deq1dnr4f1jur" path="res://assets/image/HUD/hud.png" id="1_th2qn"]
+[ext_resource type="Script" path="res://arenas/components/hud.gd" id="hud_resp"]
 
 [sub_resource type="StyleBoxFlat" id="StyleBoxFlat_oeksk"]
 bg_color = Color(0.09019608, 0.09019608, 0.09019608, 1)
@@ -15,6 +16,7 @@ bg_color = Color(0.09019608, 0.09019608, 0.09019608, 1)
 bg_color = Color(0.9098039, 0.23921569, 0.19607843, 1)
 
 [node name="HUD" type="CanvasLayer" unique_id=1333386855]
+script = ExtResource("hud_resp")
 
 [node name="P1Bar" type="ProgressBar" parent="." unique_id=1032064444]
 offset_left = 201.0

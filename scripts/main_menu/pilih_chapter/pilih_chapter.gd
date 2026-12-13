@@ -97,6 +97,9 @@ func _ready() -> void:
 		card_menara
 	]
 
+	_apply_responsive()
+	get_viewport().size_changed.connect(_on_viewport_resized)
+
 
 	# ==================================
 	# ATUR TITIK TENGAH CARD
@@ -240,6 +243,31 @@ func _set_chapter_card_state(
 	)
 
 
+# Responsif: geser card chapter dan tombol kembali ke tengah layar.
+var _base_positions: Dictionary = {}
+var _float_tweens: Dictionary = {}
+
+
+func _apply_responsive() -> void:
+	var vp := get_viewport_rect().size
+	var shift := Vector2((vp.x - 1280.0) * 0.5, (vp.y - 720.0) * 0.5)
+	for card in chapter_cards:
+		if not _base_positions.has(card):
+			_base_positions[card] = card.position
+		card.position = _base_positions[card] + shift
+	if not _base_positions.has(button_kembali):
+		_base_positions[button_kembali] = button_kembali.position
+	button_kembali.position = _base_positions[button_kembali] + shift
+	for i in range(chapter_cards.size()):
+		var card := chapter_cards[i]
+		if _float_tweens.has(card) and _float_tweens[card] != null:
+			_float_tweens[card].kill()
+			animasi_floating(card, i * 0.3)
+
+
+func _on_viewport_resized() -> void:
+	_apply_responsive()
+
 # ==================================
 # ANIMASI FLOATING CARD
 # ==================================
@@ -252,6 +280,7 @@ func animasi_floating(
 	var posisi_awal := card.position
 
 	var tween := create_tween()
+	_float_tweens[card] = tween
 
 	tween.set_loops()
 

@@ -125,6 +125,7 @@ func _build() -> void:
 	# =====================================================
 
 	var video_bg := VideoStreamPlayer.new()
+	video_bg.set_script(load("res://scripts/ui/video_cover.gd"))
 
 	video_bg.set_anchors_and_offsets_preset(
 		Control.PRESET_FULL_RECT
@@ -251,12 +252,13 @@ func _build() -> void:
 
 	_grid = GridContainer.new()
 
-	_grid.columns = 4
+	_grid.columns = _responsive_columns()
+	get_viewport().size_changed.connect(_on_viewport_resized)
 
 	_grid.add_theme_constant_override("h_separation", 10)
 	_grid.add_theme_constant_override("v_separation", 10)
 
-	_grid.size_flags_horizontal = Control.SIZE_EXPAND_FILL
+	_grid.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_grid.size_flags_vertical = Control.SIZE_SHRINK_BEGIN
 
 	scroll.add_child(_grid)
@@ -591,6 +593,19 @@ func _build() -> void:
 # =========================================================
 # MEMBUAT TOMBOL GAMBAR
 # =========================================================
+
+
+# Kolom grid karakter mengikuti lebar layar HP.
+func _responsive_columns() -> int:
+	var vp := get_viewport_rect().size
+	var available := vp.x - 440.0 - 48.0 - 24.0 - 24.0
+	return clampi(int(available / 180.0), 3, 6)
+
+
+func _on_viewport_resized() -> void:
+	if _grid != null:
+		_grid.columns = _responsive_columns()
+
 
 func _make_image_button(
 	path: String,

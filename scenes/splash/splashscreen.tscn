@@ -2,6 +2,7 @@
 
 [ext_resource type="Script" uid="uid://cac7ydtxwhs6v" path="res://scripts/splash/splashscreen.gd" id="1_jnvd6"]
 [ext_resource type="VideoStream" uid="uid://bhacksdokre0j" path="res://assets/backgrounds/Splash.ogv" id="2_iusql"]
+[ext_resource type="Script" path="res://scripts/ui/video_cover.gd" id="vc_cover"]
 
 [node name="SplashScreen" type="Control" unique_id=139689272]
 layout_mode = 3
@@ -13,6 +14,7 @@ grow_vertical = 2
 script = ExtResource("1_jnvd6")
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=1221211117]
+script = ExtResource("vc_cover")
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0

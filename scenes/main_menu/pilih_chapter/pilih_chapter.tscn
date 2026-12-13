@@ -7,6 +7,7 @@
 [ext_resource type="Texture2D" uid="uid://dnlr3tf774jjo" path="res://assets/chapter/buka/chapter3.png" id="3_387qr"]
 [ext_resource type="Texture2D" uid="uid://hql6u31yrk4i" path="res://assets/chapter/buka/chapter4.png" id="4_pw3s7"]
 [ext_resource type="Texture2D" uid="uid://c21pjydx7wtac" path="res://assets/chapter/tombol kembali.png" id="5_dq0rq"]
+[ext_resource type="Script" path="res://scripts/ui/video_cover.gd" id="vc_cover"]
 
 [node name="PilihChapter" type="Control" unique_id=2040667451]
 layout_mode = 3
@@ -18,6 +19,7 @@ grow_vertical = 2
 script = ExtResource("1_pw3s7")
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=2045315456]
+script = ExtResource("vc_cover")
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0

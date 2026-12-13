@@ -7,6 +7,8 @@ extends Control
 var _stage_transitioning := false
 
 func _ready() -> void:
+	_apply_responsive()
+	get_viewport().size_changed.connect(_on_viewport_resized)
 	# Hentikan musik Main Menu saat berada di layar pilih stage.
 	Audio.stop_music()
 	GameSession.mode = GameSession.Mode.STORY
@@ -23,9 +25,34 @@ func _ready() -> void:
 			UIButtonEffects.apply(stage)
 			_start_stage_float(stage, i)
 
+# Responsif: geser semua tombol agar barisan stage selalu di tengah layar.
+var _base_positions: Dictionary = {}
+var _float_tweens: Dictionary = {}
+
+
+func _apply_responsive() -> void:
+	var vp := get_viewport_rect().size
+	var shift := Vector2((vp.x - 1280.0) * 0.5, (vp.y - 720.0) * 0.5)
+	for btn in stages:
+		if not _base_positions.has(btn):
+			_base_positions[btn] = btn.position
+		btn.position = _base_positions[btn] + shift
+	if not _base_positions.has(back_button):
+		_base_positions[back_button] = back_button.position
+	back_button.position = _base_positions[back_button] + shift
+	for i in range(stages.size()):
+		if _float_tweens.has(stages[i]) and _float_tweens[stages[i]] != null:
+			_float_tweens[stages[i]].kill()
+			_start_stage_float(stages[i], i)
+
+
+func _on_viewport_resized() -> void:
+	_apply_responsive()
+
 func _start_stage_float(stage: TextureButton, index: int) -> void:
 	var base_position := stage.position
 	var tween := create_tween().set_loops()
+	_float_tweens[stage] = tween
 	tween.set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_IN_OUT)
 	tween.tween_property(stage, "position", base_position + Vector2(0, -5), 1.2 + index * 0.08)
 	tween.tween_property(stage, "position", base_position, 1.2 + index * 0.08)
