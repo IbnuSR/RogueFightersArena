@@ -36,6 +36,11 @@ func _make_backdrop() -> void:
 	_backdrop.modulate = Color(0.35, 0.35, 0.35)
 	_backdrop.z_index = z_index
 	_backdrop.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	var blur := Shader.new()
+	blur.code = "shader_type canvas_item;\nvoid fragment() {\n\tvec2 px = TEXTURE_PIXEL_SIZE * 6.0;\n\tvec4 c = vec4(0.0);\n\tfor (int x = -2; x <= 2; x++) {\n\t\tfor (int y = -2; y <= 2; y++) {\n\t\t\tc += texture(TEXTURE, UV + vec2(float(x), float(y)) * px);\n\t\t}\n\t}\n\tCOLOR = c / 25.0;\n}\n"
+	var mat := ShaderMaterial.new()
+	mat.shader = blur
+	_backdrop.material = mat
 	var parent := get_parent()
 	if parent != null:
 		parent.add_child(_backdrop)

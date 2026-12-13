@@ -140,6 +140,7 @@ func _build() -> void:
 
 	var video_bg := VideoStreamPlayer.new()
 	video_bg.set_script(load("res://scripts/ui/video_cover.gd"))
+	video_bg.fit_mode = 1
 
 	video_bg.set_anchors_and_offsets_preset(
 		Control.PRESET_FULL_RECT
