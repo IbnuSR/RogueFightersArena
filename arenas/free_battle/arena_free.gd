@@ -1183,6 +1183,8 @@ func _resolve_round(
 		)
 
 	Audio.play_sfx("round_win", -4.0)
+	if p1_won:
+		Audio.play_sfx("round_won", -3.0)
 
 	await get_tree().create_timer(
 		2.5, false
@@ -1380,6 +1382,16 @@ func _show_themed_victory() -> bool:
 	return true
 
 
+func _play_win_vocal(winner_id: String) -> void:
+	# Vokal kemenangan: announcer menyebut nama karakter pemenang.
+	await get_tree().create_timer(1.1, true, false, true).timeout
+	if _scene_transitioning:
+		return
+	var path := "res://assets/audio/character_win/win_%s.ogg" % winner_id
+	if ResourceLoader.exists(path):
+		Audio.play_sfx(path, -2.0)
+
+
 func _show_game_over(p1_won: bool) -> void:
 
 	match_over = true
@@ -1402,6 +1414,8 @@ func _show_game_over(p1_won: bool) -> void:
 
 		Audio.play_sfx("you_win", -1.0)
 
+		_play_win_vocal(GameState.p1_character)
+
 		if _show_themed_victory():
 			return
 
@@ -1414,6 +1428,8 @@ func _show_game_over(p1_won: bool) -> void:
 	else:
 
 		Audio.play_sfx("you_lose", -1.0)
+
+		_play_win_vocal(GameState.p2_character)
 
 		winner_label.text = "MUSUH MENANG!"
 

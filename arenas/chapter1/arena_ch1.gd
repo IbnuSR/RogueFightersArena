@@ -507,6 +507,8 @@ func _resolve_round(p1_won: bool, reason: String) -> void:
 		_light_up_box(p2_wins, [p2_win_1, p2_win_2])
 		_show_countdown_image(IMG_LOSE, reason + "\nMUSUH MENANG!", LOSE_IMAGE_SIZE)
 	Audio.play_sfx("round_win", -4.0)
+	if p1_won:
+		Audio.play_sfx("round_won", -3.0)
 	await get_tree().create_timer(2.5, false).timeout
 	if _scene_transitioning:
 		return
@@ -721,6 +723,17 @@ func _show_stage_popup() -> bool:
 	print("POPUP CHAPTER 1: ", image_path)
 	return true
 
+func _play_win_vocal() -> void:
+	# Vokal kemenangan: announcer "Stage Clear!" lalu nama karakter pemenang.
+	Audio.play_sfx("stage_clear", -2.0)
+	await get_tree().create_timer(1.1, true, false, true).timeout
+	if _scene_transitioning:
+		return
+	var path := "res://assets/audio/character_win/win_%s.ogg" % GameState.p1_character
+	if ResourceLoader.exists(path):
+		Audio.play_sfx(path, -2.0)
+
+
 func _show_game_over(p1_won: bool) -> void:
 	_last_p1_won = p1_won
 	match_over = true
@@ -732,6 +745,7 @@ func _show_game_over(p1_won: bool) -> void:
 	gameover_menu.hide()
 	if p1_won:
 		Audio.play_sfx("you_win", -1.0)
+		_play_win_vocal()
 		if _show_stage_popup():
 			return
 		winner_label.text = "STAGE %d SELESAI!" % stage_number

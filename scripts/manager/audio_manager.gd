@@ -23,7 +23,7 @@ const SFX_NAMES := [
 	"swing", "swing_heavy", "hit", "hit_heavy", "block", "jump", "land", "ko",
 	"bell", "ui_click", "ui_hover", "ui_select", "countdown", "round_win",
 	"round_1", "round_2", "round_3", "final_round", "ready", "fight",
-	"choose_your_character", "winner", "you_win", "you_lose", "game_over",
+	"choose_your_character", "stage_clear", "round_won", "winner", "you_win", "you_lose", "game_over",
 ]
 const MUSIC_NAMES := [
 	"bgm_menu", "bgm_battle",
