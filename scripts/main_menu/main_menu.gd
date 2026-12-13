@@ -30,7 +30,7 @@ func _ready() -> void:
 
 
 # Tombol menu diposisikan mengikuti frame video (mode contain):
-# tengah kolom tombol sejajar huruf E pada kata ARENA (x 28.1% frame),
+# tengah kolom tombol sedikit di kiri huruf E pada kata ARENA (x 26.5% frame),
 # mulai tepat di bawah teks ARENA (y 37% frame).
 func _apply_menu_layout() -> void:
 	var vp := get_viewport_rect().size
@@ -44,7 +44,7 @@ func _apply_menu_layout() -> void:
 	menu_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
 	menu_box.size = box_size
 	menu_box.position = Vector2(
-		frame_pos.x + frame_size.x * 0.281 - box_size.x * 0.5,
+		frame_pos.x + frame_size.x * 0.265 - box_size.x * 0.5,
 		frame_pos.y + frame_size.y * 0.37
 	)
 
