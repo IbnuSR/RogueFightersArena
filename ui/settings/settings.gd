@@ -65,22 +65,22 @@ func _build() -> void:
 	# Bingkai Berornamen NinePatchRect
 	var panel_frame := NinePatchRect.new()
 	panel_frame.set_anchors_preset(Control.PRESET_FULL_RECT)
-	var panel_tex = load(ASSETS_PATH + "settings_panel.png")
+	var panel_tex = load(ASSETS_PATH + "settings_frame_wide.png")
 	if panel_tex != null:
 		panel_frame.texture = panel_tex
-		panel_frame.patch_margin_left = 60
-		panel_frame.patch_margin_top = 60
-		panel_frame.patch_margin_right = 60
-		panel_frame.patch_margin_bottom = 60
+		panel_frame.patch_margin_left = 110
+		panel_frame.patch_margin_top = 110
+		panel_frame.patch_margin_right = 110
+		panel_frame.patch_margin_bottom = 110
 	panel_container.add_child(panel_frame)
 
 	# Konten di dalam Bingkai Panel
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 72)
-	margin.add_theme_constant_override("margin_right", 72)
-	margin.add_theme_constant_override("margin_top", 42)
-	margin.add_theme_constant_override("margin_bottom", 46)
+	margin.add_theme_constant_override("margin_left", 64)
+	margin.add_theme_constant_override("margin_right", 64)
+	margin.add_theme_constant_override("margin_top", 36)
+	margin.add_theme_constant_override("margin_bottom", 40)
 	panel_container.add_child(margin)
 
 	var v := VBoxContainer.new()
@@ -312,8 +312,8 @@ func _apply_responsive() -> void:
 	if _panel_container == null:
 		return
 	var vp := get_viewport_rect().size
-	var w := clampf(vp.x * 0.62, 480.0, 760.0)
-	var h := clampf(vp.y * 0.92, 520.0, 680.0)
+	var w := clampf(vp.x * 0.66, 520.0, 820.0)
+	var h := clampf(vp.y * 0.94, 540.0, 700.0)
 	_panel_container.custom_minimum_size = Vector2(w, h)
 
 
