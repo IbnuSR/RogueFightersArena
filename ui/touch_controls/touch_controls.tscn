@@ -22,50 +22,50 @@ grow_vertical = 2
 mouse_filter = 2
 
 [node name="BtnLeft" type="TouchScreenButton" parent="Control" unique_id=1841231264]
-position = Vector2(39.000004, 461.99997)
-scale = Vector2(0.3, 0.3)
+position = Vector2(30, 545)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("1_pxdqh")
 action = "p1_left"
 
 [node name="BtnRight" type="TouchScreenButton" parent="Control" unique_id=1047549859]
-position = Vector2(204, 462)
-scale = Vector2(0.3, 0.3)
+position = Vector2(205, 545)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("2_770dv")
 action = "p1_right"
 
 [node name="BtnJump" type="TouchScreenButton" parent="Control" unique_id=1156445687]
-position = Vector2(1041, 568)
-scale = Vector2(0.25, 0.25)
+position = Vector2(760, 545)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("4_qtph8")
 action = "p1_jump"
 
 [node name="BtnBlock" type="TouchScreenButton" parent="Control" unique_id=1139214993]
-position = Vector2(1126, 451.00003)
-scale = Vector2(0.25, 0.25)
+position = Vector2(935, 375)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("5_i8ana")
 action = "p1_block"
 
 [node name="BtnAtk1" type="TouchScreenButton" parent="Control" unique_id=628815546]
-position = Vector2(874.00006, 584.00006)
-scale = Vector2(0.25, 0.25)
+position = Vector2(935, 545)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("6_4kdgy")
 action = "p1_attack_1"
 
 [node name="BtnAtk2" type="TouchScreenButton" parent="Control" unique_id=1150405424]
-position = Vector2(929.00006, 473.00003)
-scale = Vector2(0.25, 0.25)
+position = Vector2(1110, 545)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("7_ooshg")
 action = "p1_attack_2"
 
 [node name="BtnAtk3" type="TouchScreenButton" parent="Control" unique_id=1125834123]
-position = Vector2(1017.0001, 383)
-scale = Vector2(0.25, 0.25)
+position = Vector2(1110, 375)
+scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("8_f1nk2")
 action = "p1_attack_3"
 
 [node name="BtnPause" type="TouchScreenButton" parent="Control" unique_id=760446447]
-position = Vector2(569, 20.000002)
-scale = Vector2(0.1, 0.1)
+position = Vector2(600, 15)
+scale = Vector2(0.08, 0.08)
 texture_normal = ExtResource("10_770dv")
 action = "pause"
 
