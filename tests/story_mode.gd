@@ -312,6 +312,18 @@ func _run() -> void:
 	arena6.queue_free()
 	await _frames(5)
 
+	# --- 11. Unlock progres chapter: Akrobat & Pengawal Elit ---
+	_check(pm.is_char_unlocked("akrobat"), "akrobat terbuka setelah ch2 selesai")
+	_check(not pm.is_char_unlocked("pengawal_elit"), "pengawal_elit terkunci sebelum ch4 stage 3")
+	_check(pm.complete_stage(4, 3), "complete ch4 stage 3 berhasil")
+	_check(pm.is_char_unlocked("pengawal_elit"), "pengawal_elit terbuka setelah ch4 stage 3")
+	# Save lama retroaktif: hapus dari unlocked, load ulang, harus terbuka lagi.
+	pm.unlocked_chars.erase("akrobat")
+	pm.save_progress()
+	pm.load_progress()
+	_check(pm.is_char_unlocked("akrobat"), "save lama: akrobat terbuka retroaktif saat load")
+	_check(pm.unlocked_chars.count("akrobat") == 1, "akrobat tidak duplikat setelah load")
+
 	# Kembalikan progres asli pemain.
 	pm.completed_chapters = orig_done
 	pm.unlocked_chars = orig_chars

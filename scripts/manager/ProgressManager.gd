@@ -36,6 +36,15 @@ const CHAPTER_IDS: Array[String] = [
 	"ch4"
 ]
 
+# Karakter yang terbuka lewat progres chapter (bukan lawan stage),
+# mengikuti bio mereka: Akrobat = "Akrobat jalanan Lorong Neon" (Chapter 2),
+# Pengawal Elit = "barisan terakhir sebelum Alaric Voss" (Chapter 4).
+# Format: char_id -> [chapter, stage] yang harus selesai.
+const CHAPTER_PROGRESS_UNLOCKS := {
+	"akrobat": [2, 4],
+	"pengawal_elit": [4, 3]
+}
+
 
 # ==================================
 # VARIABEL PROGRES
@@ -159,6 +168,9 @@ func complete_stage(chapter: int, stage: int) -> bool:
 	# Tandai stage selesai
 	stage_progress[chapter - 1][stage - 1] = true
 
+	# Buka karakter berbasis progres chapter bila syaratnya terpenuhi
+	_apply_chapter_progress_unlocks()
+
 	print(
 		"Chapter ", chapter,
 		" Stage ", stage,
@@ -241,6 +253,9 @@ func complete_chapter(chapter: Variant) -> bool:
 		nomor
 	)
 
+	# Buka karakter berbasis progres chapter bila syaratnya terpenuhi
+	_apply_chapter_progress_unlocks()
+
 	save_progress()
 
 	print("Chapter ", nomor, " selesai!")
@@ -275,6 +290,29 @@ func unlock_char(char_id: String) -> bool:
 	print("Karakter terbuka: ", char_id)
 
 	return true
+
+
+# Membuka karakter CHAPTER_PROGRESS_UNLOCKS yang syarat stage-nya
+# sudah terpenuhi. Mengembalikan true bila ada karakter baru terbuka.
+# Pemanggil bertanggung jawab menyimpan progres.
+func _apply_chapter_progress_unlocks() -> bool:
+
+	var berubah := false
+
+	for char_id in CHAPTER_PROGRESS_UNLOCKS:
+
+		if char_id in unlocked_chars:
+			continue
+
+		var syarat: Array = CHAPTER_PROGRESS_UNLOCKS[char_id]
+
+		if is_stage_completed(int(syarat[0]), int(syarat[1])):
+
+			unlocked_chars.append(char_id)
+			berubah = true
+			print("Karakter terbuka (progres chapter): ", char_id)
+
+	return berubah
 
 
 # ==================================
@@ -455,6 +493,11 @@ func load_progress() -> void:
 	# Kesulitan musuh tersimpan, diteruskan ke GameState.
 	difficulty = clampi(int(parsed.get("difficulty", 2)), 0, 2)
 	GameState.difficulty = difficulty
+
+	# Save lama yang sudah melewati syarat progres chapter:
+	# buka karakternya sekarang juga, lalu simpan ulang.
+	if _apply_chapter_progress_unlocks():
+		save_progress()
 
 	print("Progres berhasil dimuat!")
 	print("Karakter terbuka: ", unlocked_chars)

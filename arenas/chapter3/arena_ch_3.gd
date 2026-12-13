@@ -100,6 +100,8 @@ var shake: float = 0.0
 var _scene_transitioning: bool = false
 var _hit_stop_version: int = 0
 var _enemy_max_hp: int = 0
+var player_spawn: Vector2
+var enemy_spawn: Vector2
 var countdown_image: TextureRect
 var _unlock_layer: CanvasLayer
 var _unlock_popup: Control
@@ -107,6 +109,7 @@ var _unlock_portrait: TextureRect
 var _unlock_name: Label
 var _unlock_button: Button
 var _unlock_popup_active: bool = false
+var _pending_unlock_popups: Array[String] = []
 var _stage_layer: CanvasLayer
 var _stage_popup: Control
 var _stage_template: TextureRect
@@ -171,6 +174,8 @@ func _ready() -> void:
 	fighter_2.set_character(enemy_id)
 	fighter_1.health = fighter_1.max_health
 	fighter_2.health = fighter_2.max_health
+	player_spawn = fighter_1.global_position
+	enemy_spawn = fighter_2.global_position
 	for fighter in [fighter_1, fighter_2]:
 		fighter._update_facing()
 		fighter.sprite.flip_h = (fighter.facing == -1)
@@ -507,10 +512,11 @@ func _on_timeout() -> void:
 		return
 	round_active = false
 	_freeze_fighters()
-	# Bandingkan HP tersisa seperti pada arena_ch1.gd.
-	var hp_p1: int = fighter_1.health
-	var hp_p2: int = fighter_2.health
-	if hp_p1 == hp_p2:
+	# Bandingkan PERSENTASE HP tersisa (kali-silang integer, tanpa float),
+	# karena max HP musuh diskalakan +10%/stage dan HP tiap karakter berbeda.
+	var skor_p1: int = fighter_1.health * fighter_2.max_health
+	var skor_p2: int = fighter_2.health * fighter_1.max_health
+	if skor_p1 == skor_p2:
 		countdown_label.text = "SERI! RONDE DIULANG"
 		countdown_label.show()
 		await get_tree().create_timer(2.0, false).timeout
@@ -519,7 +525,7 @@ func _on_timeout() -> void:
 		_hide_countdown()
 		_start_next_round()
 	else:
-		_resolve_round(hp_p1 > hp_p2, "WAKTU HABIS!")
+		_resolve_round(skor_p1 > skor_p2, "WAKTU HABIS!")
 
 func _resolve_round(p1_won: bool, reason: String) -> void:
 	round_active = false
@@ -549,6 +555,10 @@ func _resolve_round(p1_won: bool, reason: String) -> void:
 func _start_next_round() -> void:
 	fighter_1.reset_for_next_round()
 	fighter_2.reset_for_next_round()
+	fighter_1.global_position = player_spawn
+	fighter_2.global_position = enemy_spawn
+	fighter_1.velocity = Vector2.ZERO
+	fighter_2.velocity = Vector2.ZERO
 	# Perbarui arah hadap setelah kedua posisi spawn dikembalikan.
 	for fighter in [fighter_1, fighter_2]:
 		fighter._update_facing()
@@ -571,13 +581,22 @@ func _complete_stage() -> void:
 	gameover_menu.hide()
 	chapter_complete = stage_number == TOTAL_STAGES
 	var was_unlocked: bool = ProgressManager.is_char_unlocked(enemy_id)
+	var was_akrobat: bool = ProgressManager.is_char_unlocked("akrobat")
+	var was_pengawal: bool = ProgressManager.is_char_unlocked("pengawal_elit")
 	ProgressManager.complete_stage(CHAPTER_NUMBER, stage_number)
 	ProgressManager.unlock_char(enemy_id)
 	var newly_unlocked: bool = not was_unlocked and ProgressManager.is_char_unlocked(enemy_id)
 	print("CHAPTER 3 - STAGE SELESAI: ", stage_number)
 	print("KARAKTER: ", enemy_id)
 	print("UNLOCK BARU: ", newly_unlocked)
-	if newly_unlocked and _show_unlock_popup(enemy_id):
+	_pending_unlock_popups.clear()
+	if newly_unlocked:
+		_pending_unlock_popups.append(enemy_id)
+	if not was_akrobat and ProgressManager.is_char_unlocked("akrobat"):
+		_pending_unlock_popups.append("akrobat")
+	if not was_pengawal and ProgressManager.is_char_unlocked("pengawal_elit"):
+		_pending_unlock_popups.append("pengawal_elit")
+	if _show_next_unlock_popup():
 		return
 	_show_game_over(true)
 
@@ -688,7 +707,16 @@ func _on_unlock_popup_ok() -> void:
 	Audio.play_sfx("ui_click", -6.0)
 	_unlock_popup_active = false
 	_unlock_popup.hide()
+	if _show_next_unlock_popup():
+		return
 	_show_game_over(true)
+
+func _show_next_unlock_popup() -> bool:
+	while not _pending_unlock_popups.is_empty():
+		var character_id: String = _pending_unlock_popups.pop_front()
+		if _show_unlock_popup(character_id):
+			return true
+	return false
 
 # =========================================================
 # POPUP STAGE SELESAI - CHAPTER 3
