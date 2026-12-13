@@ -13,7 +13,7 @@ config_version=5
 config/name="RogueFightersArena"
 run/main_scene="uid://w6kuehncjkpj"
 config/features=PackedStringArray("4.7", "GL Compatibility")
-config/icon="uid://hflrpqyykww7"
+config/icon="res://assets/ui/icon/icon_512.png"
 
 [autoload]
 

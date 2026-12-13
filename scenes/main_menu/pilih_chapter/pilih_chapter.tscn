@@ -20,6 +20,7 @@ script = ExtResource("1_pw3s7")
 
 [node name="VideoStreamPlayer" type="VideoStreamPlayer" parent="." unique_id=2045315456]
 script = ExtResource("vc_cover")
+fit_mode = 1
 layout_mode = 0
 offset_right = 40.0
 offset_bottom = 40.0

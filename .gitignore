@@ -20,3 +20,4 @@ scratch/
 .clinerules
 9router_key.txt
 .cline/
+build/ 
