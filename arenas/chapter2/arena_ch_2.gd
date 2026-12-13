@@ -49,8 +49,10 @@ const UNLOCK_BUTTON_SIZE := Vector2(260, 65)
 const STAGE_POPUP_SIZE := Vector2(900, 510)
 const STAGE_POPUP_OFFSET := Vector2.ZERO
 const STAGE_OVERLAY_COLOR := Color(0, 0, 0, 0.75)
-const STAGE_RESTART_AREA := Rect2(0.235, 0.535, 0.53, 0.13)
-const STAGE_SELECT_AREA := Rect2(0.235, 0.685, 0.53, 0.13)
+# Area klik tombol popup per stage, diukur dari posisi tombol pada
+# gambar popup stage (batas tombol MAIN LAGI dan PILIH STAGE).
+const STAGE_RESTART_AREAS := [Rect2(0.20, 0.530, 0.60, 0.151), Rect2(0.20, 0.530, 0.60, 0.151), Rect2(0.20, 0.530, 0.60, 0.151), Rect2(0.20, 0.530, 0.60, 0.151)]
+const STAGE_SELECT_AREAS := [Rect2(0.20, 0.681, 0.60, 0.151), Rect2(0.20, 0.681, 0.60, 0.151), Rect2(0.20, 0.681, 0.60, 0.151), Rect2(0.20, 0.681, 0.60, 0.151)]
 
 # =========================================================
 # NODE ARENA DAN SUBSCENE
@@ -714,8 +716,8 @@ func _show_stage_popup() -> bool:
 	var max_size := Vector2(minf(STAGE_POPUP_SIZE.x, viewport_size.x * 0.9), minf(STAGE_POPUP_SIZE.y, viewport_size.y * 0.9))
 	var image_scale := minf(max_size.x / texture_size.x, max_size.y / texture_size.y)
 	_center_popup(_stage_template, texture_size * image_scale, STAGE_POPUP_OFFSET)
-	_set_stage_button_area(_stage_restart_button, STAGE_RESTART_AREA)
-	_set_stage_button_area(_stage_select_button, STAGE_SELECT_AREA)
+	_set_stage_button_area(_stage_restart_button, STAGE_RESTART_AREAS[stage_index])
+	_set_stage_button_area(_stage_select_button, STAGE_SELECT_AREAS[stage_index])
 	gameover_menu.hide()
 	_stage_popup_active = true
 	_stage_popup.show()

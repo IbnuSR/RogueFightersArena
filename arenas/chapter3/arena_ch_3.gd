@@ -49,8 +49,10 @@ const UNLOCK_BUTTON_SIZE := Vector2(260, 65)
 const STAGE_POPUP_SIZE := Vector2(900, 510)
 const STAGE_POPUP_OFFSET := Vector2.ZERO
 const STAGE_OVERLAY_COLOR := Color(0, 0, 0, 0.75)
-const STAGE_RESTART_AREA := Rect2(0.25, 0.55, 0.50, 0.15)
-const STAGE_SELECT_AREA := Rect2(0.25, 0.715, 0.50, 0.15)
+# Area klik tombol popup per stage, diukur dari posisi tombol pada
+# gambar popup stage (batas tombol MAIN LAGI dan PILIH STAGE).
+const STAGE_RESTART_AREAS := [Rect2(0.20, 0.503, 0.60, 0.151), Rect2(0.20, 0.489, 0.60, 0.155), Rect2(0.20, 0.492, 0.60, 0.150), Rect2(0.20, 0.503, 0.60, 0.152)]
+const STAGE_SELECT_AREAS := [Rect2(0.20, 0.654, 0.60, 0.151), Rect2(0.20, 0.644, 0.60, 0.154), Rect2(0.20, 0.642, 0.60, 0.150), Rect2(0.20, 0.655, 0.60, 0.153)]
 
 # =========================================================
 # NODE ARENA DAN SUBSCENE
@@ -730,8 +732,8 @@ func _show_stage_popup() -> bool:
 	# Hitung area tombol berdasarkan posisi relative di gambar popup.
 	# Gambar stage N (1448x1086): tombol "MAIN LAGI" di bagian atas,
 	# tombol "PILIH STAGE" di bagian bawah.
-	var restart_area := Rect2(0.25, 0.55, 0.50, 0.15)
-	var select_area := Rect2(0.25, 0.715, 0.50, 0.15)
+	var restart_area: Rect2 = STAGE_RESTART_AREAS[stage_index]
+	var select_area: Rect2 = STAGE_SELECT_AREAS[stage_index]
 	_set_stage_button_area(_stage_restart_button, restart_area)
 	_set_stage_button_area(_stage_select_button, select_area)
 	# Stage terakhir: tampilkan tombol lanjut ke Chapter 4.
