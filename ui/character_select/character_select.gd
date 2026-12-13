@@ -242,6 +242,7 @@ func _build() -> void:
 	scroll.vertical_scroll_mode = ScrollContainer.SCROLL_MODE_AUTO
 
 	left.add_child(scroll)
+	_scroll = scroll
 
 
 	# =====================================================
@@ -976,6 +977,59 @@ func _add_character_card(
 # =========================================================
 # MEMILIH KARAKTER
 # =========================================================
+
+
+# =====================================================
+# SCROLL SENTUH: geser di mana pun untuk menggulir grid
+# =====================================================
+
+var _scroll: ScrollContainer
+var _dragging := false
+var _pressing := false
+var _press_pos := Vector2.ZERO
+
+
+func _input(event: InputEvent) -> void:
+	if _scroll == null:
+		return
+	if event is InputEventScreenTouch:
+		var t := event as InputEventScreenTouch
+		if t.pressed:
+			_pressing = true
+			_dragging = false
+			_press_pos = t.position
+		else:
+			if _dragging:
+				get_viewport().set_input_as_handled()
+			_pressing = false
+			_dragging = false
+	elif event is InputEventScreenDrag:
+		var d := event as InputEventScreenDrag
+		if _pressing and not _dragging and d.position.distance_to(_press_pos) > 14.0:
+			_dragging = true
+		if _dragging:
+			_scroll.scroll_vertical -= int(d.relative.y)
+			get_viewport().set_input_as_handled()
+	elif event is InputEventMouseButton:
+		var mb := event as InputEventMouseButton
+		if mb.button_index == MOUSE_BUTTON_LEFT:
+			if mb.pressed:
+				_pressing = true
+				_dragging = false
+				_press_pos = mb.position
+			else:
+				if _dragging:
+					get_viewport().set_input_as_handled()
+				_pressing = false
+				_dragging = false
+	elif event is InputEventMouseMotion:
+		var mm := event as InputEventMouseMotion
+		if _pressing and (mm.button_mask & MOUSE_BUTTON_MASK_LEFT) != 0:
+			if not _dragging and mm.position.distance_to(_press_pos) > 14.0:
+				_dragging = true
+			if _dragging:
+				_scroll.scroll_vertical -= int(mm.relative.y)
+				get_viewport().set_input_as_handled()
 
 func _on_pick(char_id: String) -> void:
 
