@@ -304,7 +304,7 @@ func _restore_enemy_hp() -> void:
 
 func _setup_mobile_controls() -> void:
 	var path := "res://ui/touch_controls/touch_controls.tscn"
-	if OS.has_feature("mobile") and ResourceLoader.exists(path):
+	if (OS.has_feature("mobile") or OS.has_feature("editor")) and ResourceLoader.exists(path):
 		var touch_scene = load(path)
 		if touch_scene != null:
 			var controls = touch_scene.instantiate()

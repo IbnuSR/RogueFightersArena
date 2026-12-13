@@ -505,7 +505,7 @@ func _setup_mobile_controls() -> void:
 
 	var path := "res://ui/touch_controls/touch_controls.tscn"
 
-	if OS.has_feature("mobile") and ResourceLoader.exists(path):
+	if (OS.has_feature("mobile") or OS.has_feature("editor")) and ResourceLoader.exists(path):
 
 		var touch_scene = load(path)
 
