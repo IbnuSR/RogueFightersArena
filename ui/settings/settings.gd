@@ -15,6 +15,7 @@ var _note_label: Label
 var _difficulty_label: Label
 var _difficulty_buttons: Array[Button] = []
 var _popup: Control
+var _panel_container: Control
 
 
 func _ready() -> void:
@@ -57,6 +58,9 @@ func _build() -> void:
 	var panel_container := Control.new()
 	panel_container.custom_minimum_size = Vector2(740, 680)
 	center.add_child(panel_container)
+	_panel_container = panel_container
+	_apply_responsive()
+	get_viewport().size_changed.connect(_apply_responsive)
 
 	# Bingkai Berornamen NinePatchRect
 	var panel_frame := NinePatchRect.new()
@@ -144,7 +148,8 @@ func _build() -> void:
 	_music_slider.min_value = 0
 	_music_slider.max_value = 100
 	_music_slider.value = music_v * 100
-	_music_slider.custom_minimum_size = Vector2(520, 44)
+	_music_slider.custom_minimum_size = Vector2(0, 44)
+	_music_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_apply_slider_theme(_music_slider, style_empty, style_fill, knob_tex)
 	_music_slider.value_changed.connect(_on_music_changed)
 	v.add_child(_music_slider)
@@ -169,7 +174,8 @@ func _build() -> void:
 	_sfx_slider.min_value = 0
 	_sfx_slider.max_value = 100
 	_sfx_slider.value = sfx_v * 100
-	_sfx_slider.custom_minimum_size = Vector2(520, 44)
+	_sfx_slider.custom_minimum_size = Vector2(0, 44)
+	_sfx_slider.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	_apply_slider_theme(_sfx_slider, style_empty, style_fill, knob_tex)
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	v.add_child(_sfx_slider)
@@ -190,7 +196,8 @@ func _build() -> void:
 		b.text = GameState.DIFFICULTY_NAMES[i]
 		b.toggle_mode = true
 		b.button_group = diff_group
-		b.custom_minimum_size = Vector2(170, 52)
+		b.custom_minimum_size = Vector2(0, 52)
+		b.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 		b.add_theme_font_size_override("font_size", 18)
 		b.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
 		b.add_theme_color_override("font_pressed_color", Color(1.0, 0.97, 0.80))
@@ -299,6 +306,17 @@ func _on_difficulty_changed(index: int) -> void:
 	Audio.play_sfx("ui_click", -6.0)
 
 
+func _apply_responsive() -> void:
+	# Panel menyesuaikan ukuran jendela: lebar 62% layar (480-760 px),
+	# tinggi 92% layar (520-680 px), agar tidak meluber di layar kecil.
+	if _panel_container == null:
+		return
+	var vp := get_viewport_rect().size
+	var w := clampf(vp.x * 0.62, 480.0, 760.0)
+	var h := clampf(vp.y * 0.92, 520.0, 680.0)
+	_panel_container.custom_minimum_size = Vector2(w, h)
+
+
 func _apply_button_texture(b: Button) -> void:
 	# Tekstur tombol berbingkai emas: normal gelap, terpilih menyala.
 	var normal_tex = load(ASSETS_PATH + "btn_difficulty.png")
@@ -307,19 +325,29 @@ func _apply_button_texture(b: Button) -> void:
 		return
 	var normal := StyleBoxTexture.new()
 	normal.texture = normal_tex
-	normal.texture_margin_left = 130.0
-	normal.texture_margin_right = 130.0
-	normal.texture_margin_top = 60.0
-	normal.texture_margin_bottom = 60.0
+	normal.texture_margin_left = 90.0
+	normal.texture_margin_right = 90.0
+	normal.texture_margin_top = 40.0
+	normal.texture_margin_bottom = 40.0
+	# Content margin kecil agar ukuran minimum tombol tidak membengkak
+	# mengikuti margin tekstur (penyebab tombol meluber).
+	normal.content_margin_left = 10.0
+	normal.content_margin_right = 10.0
+	normal.content_margin_top = 6.0
+	normal.content_margin_bottom = 6.0
 	b.add_theme_stylebox_override("normal", normal)
 	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
 	if selected_tex != null:
 		var pressed := StyleBoxTexture.new()
 		pressed.texture = selected_tex
-		pressed.texture_margin_left = 130.0
-		pressed.texture_margin_right = 130.0
-		pressed.texture_margin_top = 60.0
-		pressed.texture_margin_bottom = 60.0
+		pressed.texture_margin_left = 90.0
+		pressed.texture_margin_right = 90.0
+		pressed.texture_margin_top = 40.0
+		pressed.texture_margin_bottom = 40.0
+		pressed.content_margin_left = 10.0
+		pressed.content_margin_right = 10.0
+		pressed.content_margin_top = 6.0
+		pressed.content_margin_bottom = 6.0
 		b.add_theme_stylebox_override("pressed", pressed)
 		b.add_theme_stylebox_override("hover", pressed)
 
@@ -347,7 +375,8 @@ func _show_reset_popup() -> void:
 	_popup.add_child(center)
 
 	var panel := Control.new()
-	panel.custom_minimum_size = Vector2(560, 340)
+	var vp := get_viewport_rect().size
+	panel.custom_minimum_size = Vector2(clampf(vp.x * 0.46, 380.0, 580.0), clampf(vp.y * 0.48, 300.0, 360.0))
 	center.add_child(panel)
 
 	var frame := NinePatchRect.new()
@@ -395,7 +424,8 @@ func _show_reset_popup() -> void:
 
 	var yes_btn := Button.new()
 	yes_btn.text = "YA, HAPUS"
-	yes_btn.custom_minimum_size = Vector2(190, 56)
+	yes_btn.custom_minimum_size = Vector2(0, 56)
+	yes_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	yes_btn.add_theme_font_size_override("font_size", 19)
 	yes_btn.add_theme_color_override("font_color", Color(1.0, 0.80, 0.60))
 	yes_btn.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.80))
@@ -405,7 +435,8 @@ func _show_reset_popup() -> void:
 
 	var no_btn := Button.new()
 	no_btn.text = "TIDAK"
-	no_btn.custom_minimum_size = Vector2(190, 56)
+	no_btn.custom_minimum_size = Vector2(0, 56)
+	no_btn.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	no_btn.add_theme_font_size_override("font_size", 19)
 	no_btn.add_theme_color_override("font_color", Color(1.0, 0.88, 0.55))
 	no_btn.add_theme_color_override("font_hover_color", Color(1.0, 0.95, 0.70))
