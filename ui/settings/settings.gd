@@ -77,14 +77,14 @@ func _build() -> void:
 	# Konten di dalam Bingkai Panel
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 64)
-	margin.add_theme_constant_override("margin_right", 64)
-	margin.add_theme_constant_override("margin_top", 36)
+	margin.add_theme_constant_override("margin_left", 74)
+	margin.add_theme_constant_override("margin_right", 74)
+	margin.add_theme_constant_override("margin_top", 40)
 	margin.add_theme_constant_override("margin_bottom", 28)
 	panel_container.add_child(margin)
 
 	var v := VBoxContainer.new()
-	v.add_theme_constant_override("separation", 10)
+	v.add_theme_constant_override("separation", 12)
 	v.alignment = BoxContainer.ALIGNMENT_CENTER
 	margin.add_child(v)
 
@@ -93,7 +93,7 @@ func _build() -> void:
 	var head_tex = load(ASSETS_PATH + "header_pengaturan.png")
 	if head_tex != null:
 		header.texture = head_tex
-		header.custom_minimum_size = Vector2(380, 95)
+		header.custom_minimum_size = Vector2(380, 88)
 		header.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 		header.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 		v.add_child(header)
@@ -211,7 +211,7 @@ func _build() -> void:
 
 	# Spacer kecil
 	var spacer := Control.new()
-	spacer.custom_minimum_size = Vector2(0, 4)
+	spacer.custom_minimum_size = Vector2(0, 8)
 	v.add_child(spacer)
 
 	# --- 5. Tombol Reset / Hapus Progres (TextureButton menjaga rasio asli tanpa teks tumpang tindih) ---
