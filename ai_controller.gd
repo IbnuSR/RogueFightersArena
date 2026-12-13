@@ -25,6 +25,7 @@ var player: Node2D
 var attack_cd: float = 0.0
 var block_cd: float = 0.0
 var block_timer: float = 0.0
+var retreat_timer: float = 0.0
 
 var combo_step: int = 0
 
@@ -229,6 +230,7 @@ func _physics_process(delta: float) -> void:
 	attack_cd = maxf(attack_cd - delta, 0.0)
 	block_cd = maxf(block_cd - delta, 0.0)
 	block_timer = maxf(block_timer - delta, 0.0)
+	retreat_timer = maxf(retreat_timer - delta, 0.0)
 
 	# ==================================================
 	# DETEKSI AKTIVITAS PEMAIN
@@ -281,6 +283,15 @@ func _physics_process(delta: float) -> void:
 
 		_stop_move(fighter)
 
+		return
+
+	# Mundur sejenak (jeda bernapas) setelah menyerang.
+	if retreat_timer > 0.0 and fighter.is_on_floor():
+		_stop_move(fighter)
+		if player.global_position.x < fighter.global_position.x:
+			fighter.input_state["right"] = true
+		else:
+			fighter.input_state["left"] = true
 		return
 
 	# Selalu menghadap pemain ketika siap bertarung.
@@ -390,16 +401,19 @@ func _physics_process(delta: float) -> void:
 		# Peluang melakukan kombo.
 		if (
 			atk == "attack_1"
-			and randf() < agresivitas * 0.5
+			and randf() < agresivitas * 0.35
 		):
 
 			combo_step = 1
 
-			attack_cd = 0.32
+			attack_cd = 0.45
 
 		else:
 
-			attack_cd = waktu_reaksi + randf() * 0.3
+			attack_cd = waktu_reaksi + randf() * 0.5
+			# Sesekali mundur sejenak setelah menyerang agar pertarungan bernapas.
+			if randf() < 0.35:
+				retreat_timer = 0.45
 
 	else:
 
