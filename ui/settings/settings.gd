@@ -12,6 +12,8 @@ var _music_label: Label
 var _sfx_label: Label
 var _reset_btn: TextureButton
 var _note_label: Label
+var _difficulty_label: Label
+var _difficulty_buttons: Array[Button] = []
 var _reset_armed: bool = false
 var _reset_timer: float = 0.0
 
@@ -66,7 +68,7 @@ func _build() -> void:
 	add_child(center)
 
 	var panel_container := Control.new()
-	panel_container.custom_minimum_size = Vector2(740, 580)
+	panel_container.custom_minimum_size = Vector2(740, 680)
 	center.add_child(panel_container)
 
 	# Bingkai Berornamen NinePatchRect
@@ -185,6 +187,30 @@ func _build() -> void:
 	_sfx_slider.value_changed.connect(_on_sfx_changed)
 	v.add_child(_sfx_slider)
 
+	# --- 4b. Kesulitan Musuh ---
+	_difficulty_label = Label.new()
+	_difficulty_label.text = "Kesulitan Musuh: %s" % GameState.DIFFICULTY_NAMES[GameState.difficulty]
+	_difficulty_label.add_theme_font_size_override("font_size", 18)
+	_difficulty_label.add_theme_color_override("font_color", Color(1.0, 0.88, 0.45))
+	v.add_child(_difficulty_label)
+
+	var diff_row := HBoxContainer.new()
+	diff_row.add_theme_constant_override("separation", 10)
+	diff_row.alignment = BoxContainer.ALIGNMENT_CENTER
+	var diff_group := ButtonGroup.new()
+	for i in GameState.DIFFICULTY_NAMES.size():
+		var b := Button.new()
+		b.text = GameState.DIFFICULTY_NAMES[i]
+		b.toggle_mode = true
+		b.button_group = diff_group
+		b.custom_minimum_size = Vector2(160, 46)
+		b.add_theme_font_size_override("font_size", 18)
+		b.button_pressed = (i == GameState.difficulty)
+		b.pressed.connect(_on_difficulty_changed.bind(i))
+		diff_row.add_child(b)
+		_difficulty_buttons.append(b)
+	v.add_child(diff_row)
+
 	# Spacer kecil
 	var spacer := Control.new()
 	spacer.custom_minimum_size = Vector2(0, 4)
@@ -271,6 +297,16 @@ func _on_sfx_changed(value: float) -> void:
 		pm.sfx_volume = value / 100.0
 		pm.save_progress()
 	Audio.set_sfx_level(value / 100.0)
+	Audio.play_sfx("ui_click", -6.0)
+
+
+func _on_difficulty_changed(index: int) -> void:
+	GameState.difficulty = index
+	_difficulty_label.text = "Kesulitan Musuh: %s" % GameState.DIFFICULTY_NAMES[index]
+	var pm = get_node_or_null("/root/ProgressManager")
+	if pm != null:
+		pm.difficulty = index
+		pm.save_progress()
 	Audio.play_sfx("ui_click", -6.0)
 
 

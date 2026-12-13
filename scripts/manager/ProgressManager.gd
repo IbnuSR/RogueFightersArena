@@ -63,6 +63,7 @@ var highest_chapter: int = 0
 # Volume audio
 var music_volume: float = 0.8
 var sfx_volume: float = 0.8
+var difficulty: int = 1  # 0 = MUDAH, 1 = NORMAL, 2 = SUSAH
 
 
 # ==================================
@@ -288,7 +289,8 @@ func save_progress() -> void:
 		"unlocked_chars": unlocked_chars,
 		"highest_chapter": highest_chapter,
 		"music_volume": music_volume,
-		"sfx_volume": sfx_volume
+		"sfx_volume": sfx_volume,
+		"difficulty": difficulty
 	}
 
 	var file := FileAccess.open(
@@ -449,6 +451,10 @@ func load_progress() -> void:
 		0.0,
 		1.0
 	)
+
+	# Kesulitan musuh tersimpan, diteruskan ke GameState.
+	difficulty = clampi(int(parsed.get("difficulty", 1)), 0, 2)
+	GameState.difficulty = difficulty
 
 	print("Progres berhasil dimuat!")
 	print("Karakter terbuka: ", unlocked_chars)
