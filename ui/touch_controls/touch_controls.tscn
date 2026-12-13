@@ -7,7 +7,6 @@
 [ext_resource type="Texture2D" uid="uid://2c7stmoygmu3" path="res://assets/ui/touch/BtnAtk1.png" id="6_4kdgy"]
 [ext_resource type="Texture2D" uid="uid://corjspncw3boh" path="res://assets/ui/touch/BtnAtk2.png" id="7_ooshg"]
 [ext_resource type="Texture2D" uid="uid://dtdomrv2gcugh" path="res://assets/ui/touch/BtnAtk3.png" id="8_f1nk2"]
-[ext_resource type="Texture2D" uid="uid://c8jbwgirw8l4v" path="res://assets/ui/touch/BtnThrow.png" id="9_xybim"]
 [ext_resource type="Texture2D" uid="uid://btpap46706gnx" path="res://assets/ui/touch/BtnPause.png" id="10_770dv"]
 [ext_resource type="Texture2D" uid="uid://501sqf0h42dh" path="res://assets/ui/touch/BtnSpecial.png" id="10_n8lxh"]
 
@@ -36,8 +35,8 @@ texture_normal = ExtResource("2_770dv")
 action = "p1_right"
 
 [node name="BtnJump" type="TouchScreenButton" parent="Control" unique_id=1156445687]
-position = Vector2(694, 570)
-scale = Vector2(0.3, 0.3)
+position = Vector2(1041, 568)
+scale = Vector2(0.25, 0.25)
 texture_normal = ExtResource("4_qtph8")
 action = "p1_jump"
 
@@ -64,12 +63,6 @@ position = Vector2(1017.0001, 383)
 scale = Vector2(0.25, 0.25)
 texture_normal = ExtResource("8_f1nk2")
 action = "p1_attack_3"
-
-[node name="BtnThrow" type="TouchScreenButton" parent="Control" unique_id=1463564098]
-position = Vector2(1041, 568)
-scale = Vector2(0.25, 0.25)
-texture_normal = ExtResource("9_xybim")
-action = "p1_throw"
 
 [node name="BtnPause" type="TouchScreenButton" parent="Control" unique_id=760446447]
 position = Vector2(569, 20.000002)
