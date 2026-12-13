@@ -10,6 +10,8 @@ const ROUND_TIME := 60.0
 const WINS_REQUIRED := 2
 const CHAPTER_DATA := "res://data/chapters/%s.tres" % CHAPTER_ID
 const STAGE_SELECT_SCENE := "res://scenes/main_menu/pilih_chapter/chapter3/chapter3.tscn"
+const NEXT_CHAPTER_ID := "ch4"
+const NEXT_STAGE_SELECT_SCENE := "res://scenes/main_menu/pilih_chapter/chapter4/chapter4.tscn"
 const BACKGROUND_PATH := "res://assets/backgrounds/chapter3/stage%d.jpg"
 const VIDEO_PATH := "res://assets/backgrounds/chapter3/stage%d.ogv"
 const PORTRAIT_PATH := "res://assets/image/HUD/karakter_HUD/%s.png"
@@ -108,6 +110,8 @@ var _stage_popup: Control
 var _stage_template: TextureRect
 var _stage_restart_button: Button
 var _stage_select_button: Button
+var _stage_next_button: Button
+var _last_p1_won: bool = false
 var _stage_next_chapter_button: Button
 var _stage_popup_active: bool = false
 
@@ -355,15 +359,15 @@ func _input(event: InputEvent) -> void:
 		return
 	if _stage_popup_active:
 		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_R:
+			if event.keycode in [KEY_N, KEY_ENTER, KEY_KP_ENTER]:
+				get_viewport().set_input_as_handled()
+				_on_stage_next()
+			elif event.keycode == KEY_R:
 				get_viewport().set_input_as_handled()
 				_on_stage_restart()
 			elif event.keycode == KEY_M:
 				get_viewport().set_input_as_handled()
 				_on_stage_select()
-			elif event.keycode == KEY_N and stage_number == TOTAL_STAGES:
-				get_viewport().set_input_as_handled()
-				_on_stage_next_chapter()
 		return
 	if event.is_action_pressed("pause"):
 		if round_active and not match_over:
@@ -372,7 +376,10 @@ func _input(event: InputEvent) -> void:
 		return
 	if match_over and gameover_menu.visible:
 		if event is InputEventKey and event.pressed and not event.echo:
-			if event.keycode == KEY_R:
+			if event.keycode == KEY_N and _last_p1_won:
+				get_viewport().set_input_as_handled()
+				_on_stage_next()
+			elif event.keycode == KEY_R:
 				get_viewport().set_input_as_handled()
 				_on_restart()
 			elif event.keycode == KEY_M:
@@ -695,6 +702,8 @@ func _setup_stage_popup() -> void:
 	_stage_popup.add_child(_stage_template)
 	_stage_restart_button = _make_transparent_button(_stage_template, "StageRestartButton", _on_stage_restart)
 	_stage_select_button = _make_transparent_button(_stage_template, "StageSelectButton", _on_stage_select)
+	_stage_next_button = _make_next_stage_button()
+	_stage_popup.add_child(_stage_next_button)
 	# Tombol khusus: hanya muncul di stage terakhir untuk lanjut ke chapter berikutnya.
 	_stage_next_chapter_button = _make_transparent_button(_stage_template, "StageNextChapterButton", _on_stage_next_chapter)
 	_stage_next_chapter_button.hide()
@@ -727,7 +736,7 @@ func _show_stage_popup() -> bool:
 	_set_stage_button_area(_stage_select_button, select_area)
 	# Stage terakhir: tampilkan tombol lanjut ke Chapter 4.
 	if stage_number == TOTAL_STAGES:
-		_stage_next_chapter_button.show()
+		_stage_next_chapter_button.hide()  # digantikan tombol StageNextButton yang terlihat
 		var next_chapter_area := Rect2(0.25, 0.85, 0.50, 0.11)
 		_set_stage_button_area(_stage_next_chapter_button, next_chapter_area)
 	else:
@@ -735,11 +744,13 @@ func _show_stage_popup() -> bool:
 	gameover_menu.hide()
 	_stage_popup_active = true
 	_stage_popup.show()
-	_stage_restart_button.grab_focus()
+	_position_next_stage_button(texture_size * image_scale)
+	_stage_next_button.grab_focus()
 	print("POPUP CHAPTER 3: ", image_path)
 	return true
 
 func _show_game_over(p1_won: bool) -> void:
+	_last_p1_won = p1_won
 	match_over = true
 	round_active = false
 	_freeze_fighters()
@@ -758,7 +769,12 @@ func _show_game_over(p1_won: bool) -> void:
 		winner_label.text = "MUSUH MENANG!"
 		winner_label.add_theme_color_override("font_color", Color.RED)
 	btn_go_menu.text = "PILIH STAGE"
-	btn_rematch.text = "MAIN LAGI (R)"
+	btn_rematch.text = "STAGE SELANJUTNYA (N)" if p1_won else "MAIN LAGI (R)"
+	if btn_rematch.pressed.is_connected(_on_restart):
+		btn_rematch.pressed.disconnect(_on_restart)
+	if btn_rematch.pressed.is_connected(_on_stage_next):
+		btn_rematch.pressed.disconnect(_on_stage_next)
+	btn_rematch.pressed.connect(_on_stage_next if p1_won else _on_restart)
 	gameover_menu.show()
 
 # =========================================================
@@ -842,6 +858,82 @@ func _prepare_scene_change() -> void:
 	GameSession.arena_id = CHAPTER_ID
 	GameSession.stage_index = stage_index
 	GameSession.opponent_id = enemy_id
+
+func _make_next_stage_button() -> Button:
+	var button := Button.new()
+	button.name = "StageNextButton"
+	button.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	button.add_theme_font_size_override("font_size", 20)
+	button.add_theme_color_override("font_color", Color(1.0, 0.95, 0.75))
+	button.add_theme_color_override("font_hover_color", Color(1.0, 1.0, 0.9))
+	var normal_tex = load("res://assets/ui/settings/btn_difficulty_selected.png")
+	var hover_tex = load("res://assets/ui/settings/btn_difficulty.png")
+	if normal_tex != null:
+		var normal := StyleBoxTexture.new()
+		normal.texture = normal_tex
+		normal.texture_margin_left = 24.0
+		normal.texture_margin_right = 24.0
+		normal.texture_margin_top = 24.0
+		normal.texture_margin_bottom = 24.0
+		normal.content_margin_left = 10.0
+		normal.content_margin_right = 10.0
+		normal.content_margin_top = 6.0
+		normal.content_margin_bottom = 6.0
+		button.add_theme_stylebox_override("normal", normal)
+		button.add_theme_stylebox_override("pressed", normal)
+		button.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	if hover_tex != null:
+		var hover := StyleBoxTexture.new()
+		hover.texture = hover_tex
+		hover.texture_margin_left = 24.0
+		hover.texture_margin_right = 24.0
+		hover.texture_margin_top = 24.0
+		hover.texture_margin_bottom = 24.0
+		hover.content_margin_left = 10.0
+		hover.content_margin_right = 10.0
+		hover.content_margin_top = 6.0
+		hover.content_margin_bottom = 6.0
+		button.add_theme_stylebox_override("hover", hover)
+	button.pressed.connect(_on_stage_next)
+	return button
+
+
+func _position_next_stage_button(image_size: Vector2) -> void:
+	if _stage_next_button == null:
+		return
+	if stage_number < TOTAL_STAGES:
+		_stage_next_button.text = "STAGE SELANJUTNYA (N)"
+	elif NEXT_CHAPTER_ID != "":
+		_stage_next_button.text = "CHAPTER SELANJUTNYA (N)"
+	else:
+		_stage_next_button.text = "KEMBALI KE PILIH CHAPTER (N)"
+	_stage_next_button.set_anchors_preset(Control.PRESET_CENTER)
+	_stage_next_button.offset_left = -200.0
+	_stage_next_button.offset_right = 200.0
+	_stage_next_button.offset_top = image_size.y / 2.0 + STAGE_POPUP_OFFSET.y + 12.0
+	_stage_next_button.offset_bottom = _stage_next_button.offset_top + 56.0
+
+
+func _on_stage_next() -> void:
+	if _scene_transitioning or _unlock_popup_active:
+		return
+	Audio.play_sfx("ui_click", -6.0)
+	_prepare_scene_change()
+	if stage_number < TOTAL_STAGES:
+		# Lanjut ke stage berikutnya di chapter yang sama.
+		GameSession.stage_index = stage_index + 1
+		SceneManager.change_scene(get_tree().current_scene.scene_file_path)
+	elif NEXT_CHAPTER_ID != "":
+		# Stage terakhir selesai: masuk chapter berikutnya dari stage 1.
+		GameSession.chapter_id = NEXT_CHAPTER_ID
+		GameSession.arena_id = NEXT_CHAPTER_ID
+		GameSession.stage_index = 0
+		SceneManager.change_scene(NEXT_STAGE_SELECT_SCENE)
+	else:
+		# Chapter terakhir selesai: kembali ke pilih chapter.
+		GameSession.stage_index = 0
+		SceneManager.change_scene(NEXT_STAGE_SELECT_SCENE)
+
 
 func _on_stage_restart() -> void:
 	_on_restart()
