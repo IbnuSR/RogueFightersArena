@@ -11,7 +11,6 @@ func _process(delta: float) -> void:
 	fighter.input_state["left"] = Input.is_action_pressed(input_prefix + "_left")
 	fighter.input_state["right"] = Input.is_action_pressed(input_prefix + "_right")
 	fighter.input_state["block"] = Input.is_action_pressed(input_prefix + "_block")
-	fighter.input_state["crouch"] = Input.is_action_pressed(input_prefix + "_crouch")
 	
 	# Lompat & Serangan (Hanya sekali tekan / Just Pressed)
 	fighter.input_state["jump"] = Input.is_action_just_pressed(input_prefix + "_jump")

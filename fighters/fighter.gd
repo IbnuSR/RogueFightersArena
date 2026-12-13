@@ -731,7 +731,8 @@ func _physics_process(delta: float) -> void:
 		block_hold_time += delta
 	else:
 		block_hold_time = 0.0
-	_set_crouch(input_state["crouch"] and is_on_floor() and not want_block)
+	# Jongkok dinonaktifkan: tidak ada aset sprite jongkok, jadi mekaniknya
+	# tidak diaktifkan (is_crouching selalu false).
 
 	var stunned := hitstun_timer > 0.0 or blockstun_timer > 0.0
 	if knockback_timer > 0.0:
@@ -1111,11 +1112,29 @@ func _try_special() -> void:
 
 # Throw: jarak <100px DAN lawan sedang block -> menembus block, damage
 # 8 (Dmitri 14), lawan terpental jauh + knockdown 0.6 dtk. Cooldown 1 dtk.
+func _play_throw_anim() -> void:
+	# Animasi meraih lawan (meminjam attack_1), tanpa hitbox: damage throw
+	# diterapkan langsung oleh _try_throw, bukan lewat hitbox.
+	is_attacking = true
+	attack_active = false
+	hitbox.monitoring = false
+	current_attack_name = "throw"
+	_play_safe("attack_1")
+	await get_tree().create_timer(0.3).timeout
+	if is_dead:
+		return
+	is_attacking = false
+	current_attack_name = ""
+
+
 func _try_throw() -> void:
 	if throw_cd > 0.0 or is_attacking or is_crouching:
 		return
 	if hitstun_timer > 0.0 or blockstun_timer > 0.0:
 		return
+	# Gerakan meraih selalu dimainkan (termasuk saat whiff), damage hanya
+	# jika lawan dalam jangkauan dan sedang block.
+	_play_throw_anim()
 	if not is_instance_valid(opponent):
 		_find_opponent()
 		if not is_instance_valid(opponent):
