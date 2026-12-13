@@ -15,23 +15,33 @@ jobs:
       - name: Setup export templates
         run: |
           mkdir -p ~/.local/share/godot/export_templates
-          mv /root/.local/share/godot/export_templates/4.7.2.stable ~/.local/share/godot/export_templates/ 2>/dev/null || true
-          ls ~/.local/share/godot/export_templates/
+          if [ ! -d ~/.local/share/godot/export_templates/4.7.2.stable ]; then
+            mv /root/.local/share/godot/export_templates/4.7.2.stable ~/.local/share/godot/export_templates/ || true
+          fi
+          ls ~/.local/share/godot/export_templates/4.7.2.stable/ | head
 
       - name: Setup Android SDK path and debug keystore
         run: |
+          set -x
+          echo "HOME=$HOME"
+          ls /usr/lib/android-sdk || ls $ANDROID_SDK_ROOT || true
+          JAVA_BIN=$(command -v java || true)
+          if [ -z "$JAVA_BIN" ]; then
+            JAVA_BIN=$(find /usr/lib/jvm -name java -type f 2>/dev/null | head -n 1)
+          fi
+          echo "JAVA_BIN=$JAVA_BIN"
+          JAVA_HOME_DIR=$(dirname "$(dirname "$JAVA_BIN")")
+          echo "JAVA_HOME_DIR=$JAVA_HOME_DIR"
+          "$JAVA_BIN" -version
+          "$JAVA_HOME_DIR/bin/keytool" -genkeypair -v -keystore /root/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          SDK_DIR=/usr/lib/android-sdk
+          [ -d "$SDK_DIR" ] || SDK_DIR=$ANDROID_SDK_ROOT
           mkdir -p ~/.config/godot
-          cat > ~/.config/godot/editor_settings-4.7.tres <<'EOF'
-          [gd_resource type="EditorSettings" format=3]
-
-          [resource]
-          export/android/android_sdk_path = "/usr/lib/android-sdk"
-          export/android/java_sdk_path = "/usr/lib/jvm/java-17-openjdk-amd64"
-          export/android/debug_keystore = "/root/debug.keystore"
-          export/android/debug_keystore_user = "androiddebugkey"
-          export/android/debug_keystore_pass = "android"
-          EOF
-          keytool -genkeypair -v -keystore /root/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
+          printf '%s\n' '[gd_resource type="EditorSettings" format=3]' '' '[resource]' > ~/.config/godot/editor_settings-4.7.tres
+          printf 'export/android/android_sdk_path = "%s"\n' "$SDK_DIR" >> ~/.config/godot/editor_settings-4.7.tres
+          printf 'export/android/java_sdk_path = "%s"\n' "$JAVA_HOME_DIR" >> ~/.config/godot/editor_settings-4.7.tres
+          printf '%s\n' 'export/android/debug_keystore = "/root/debug.keystore"' 'export/android/debug_keystore_user = "androiddebugkey"' 'export/android/debug_keystore_pass = "android"' >> ~/.config/godot/editor_settings-4.7.tres
+          cat ~/.config/godot/editor_settings-4.7.tres
 
       - name: Import project
         run: godot --headless --path . --import || true
@@ -40,6 +50,7 @@ jobs:
         run: |
           mkdir -p build
           godot --headless --path . --export-debug "Android" build/RogueFightersArena.apk
+          ls -lh build/
 
       - name: Upload APK
         uses: actions/upload-artifact@v4
