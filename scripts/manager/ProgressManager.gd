@@ -63,7 +63,7 @@ var highest_chapter: int = 0
 # Volume audio
 var music_volume: float = 0.8
 var sfx_volume: float = 0.8
-var difficulty: int = 1  # 0 = MUDAH, 1 = NORMAL, 2 = SUSAH
+var difficulty: int = 2  # 0 = MUDAH, 1 = NORMAL, 2 = SUSAH (default)
 
 
 # ==================================
@@ -453,7 +453,7 @@ func load_progress() -> void:
 	)
 
 	# Kesulitan musuh tersimpan, diteruskan ke GameState.
-	difficulty = clampi(int(parsed.get("difficulty", 1)), 0, 2)
+	difficulty = clampi(int(parsed.get("difficulty", 2)), 0, 2)
 	GameState.difficulty = difficulty
 
 	print("Progres berhasil dimuat!")

@@ -8,7 +8,15 @@ extends Node
 @export var agresivitas: float = 0.6
 @export var waktu_reaksi: float = 0.4
 @export var jarak_serang: float = 110.0
-@export var peluang_tangkis: float = 0.3
+@export var peluang_tangkis: float = 0.55
+# Reflek bertahan: jeda sebelum guard naik setelah melihat serangan pemain.
+@export var reflek_delay: float = 0.18
+# Lama guard ditahan dan cooldown sebelum bisa menangkis lagi.
+@export var tangkis_hold: float = 0.35
+@export var tangkis_cd: float = 0.8
+# Celah terbuka setelah berhasil menangkis: AI tidak reflek bertahan
+# selama ini, jadi pemain punya kesempatan menyerang.
+@export var celah_setelah_tangkis: float = 0.5
 
 @export var jarak_minimum: float = 85.0
 @export var jarak_respons_lompat: float = 320.0
@@ -26,6 +34,8 @@ var attack_cd: float = 0.0
 var block_cd: float = 0.0
 var block_timer: float = 0.0
 var retreat_timer: float = 0.0
+var reflek_timer: float = -1.0
+var celah_timer: float = 0.0
 
 var combo_step: int = 0
 
@@ -40,6 +50,15 @@ var fight_was_active: bool = false
 
 func _ready() -> void:
 	_find_player.call_deferred()
+	var fighter := get_parent()
+	if fighter != null and fighter.has_signal("did_block"):
+		fighter.did_block.connect(_on_fighter_did_block)
+
+
+func _on_fighter_did_block() -> void:
+	# Berhasil menangkis: guard segera turun dan celah terbuka sejenak.
+	block_timer = minf(block_timer, 0.12)
+	celah_timer = celah_setelah_tangkis
 
 
 func _find_player() -> void:
@@ -61,6 +80,8 @@ func _reset_ai() -> void:
 	attack_cd = waktu_reaksi
 	block_cd = 0.0
 	block_timer = 0.0
+	reflek_timer = -1.0
+	celah_timer = 0.0
 
 	combo_step = 0
 
@@ -231,6 +252,13 @@ func _physics_process(delta: float) -> void:
 	block_cd = maxf(block_cd - delta, 0.0)
 	block_timer = maxf(block_timer - delta, 0.0)
 	retreat_timer = maxf(retreat_timer - delta, 0.0)
+	celah_timer = maxf(celah_timer - delta, 0.0)
+	if reflek_timer > 0.0:
+		reflek_timer -= delta
+		if reflek_timer <= 0.0:
+			reflek_timer = -1.0
+			block_timer = tangkis_hold
+			block_cd = tangkis_cd
 
 	# ==================================================
 	# DETEKSI AKTIVITAS PEMAIN
@@ -333,21 +361,29 @@ func _physics_process(delta: float) -> void:
 	# TANGKIS SERANGAN PEMAIN
 	# ==================================================
 
+	# Sedang dalam jeda reflek: diam bersiap, guard naik saat jeda habis.
+	if reflek_timer > 0.0:
+		_stop_move(fighter)
+		return
+
 	if (
 		player_started_attack
 		and block_cd <= 0.0
+		and celah_timer <= 0.0
 		and fighter.is_on_floor()
-		and dist <= jarak_serang + 50.0
+		and dist <= jarak_serang + 60.0
 	):
 
 		if randf() < peluang_tangkis:
 
 			_stop_move(fighter)
 
-			fighter.input_state["block"] = true
-
-			block_timer = 0.35
-			block_cd = 0.7
+			if reflek_delay <= 0.0:
+				fighter.input_state["block"] = true
+				block_timer = tangkis_hold
+				block_cd = tangkis_cd
+			else:
+				reflek_timer = reflek_delay
 
 			return
 

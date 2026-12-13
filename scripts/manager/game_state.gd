@@ -6,17 +6,20 @@ const MODE_ARCADE := "arcade"   # 1 pemain melawan AI
 const MODE_VERSUS := "versus"   # 2 pemain di keyboard yang sama
 
 var mode: String = MODE_ARCADE
-var difficulty: int = 1  # 0 = MUDAH, 1 = NORMAL, 2 = SUSAH
+var difficulty: int = 2  # 0 = MUDAH, 1 = NORMAL, 2 = SUSAH (default)
 var p1_character: String = "samurai"
 var p2_character: String = "shinobi"
 
 const DIFFICULTY_NAMES := ["MUDAH", "NORMAL", "SUSAH"]
 
 # Parameter AI per tingkat kesulitan (cocok dengan @export di ai_controller.gd)
+# Reflek tangkis: peluang AI bereaksi bertahan saat pemain menyerang,
+# jeda sebelum guard naik, lama guard ditahan, cooldown antar tangkisan,
+# dan celah terbuka setelah berhasil menangkis (kesempatan pemain menyerang).
 const DIFFICULTY_PARAMS := [
-	{"agresivitas": 0.25, "waktu_reaksi": 0.9, "peluang_tangkis": 0.1, "damage_mult": 0.7},
-	{"agresivitas": 0.45, "waktu_reaksi": 0.65, "peluang_tangkis": 0.25, "damage_mult": 0.85},
-	{"agresivitas": 0.75, "waktu_reaksi": 0.3, "peluang_tangkis": 0.4, "damage_mult": 1.0},
+	{"agresivitas": 0.25, "waktu_reaksi": 0.9, "peluang_tangkis": 0.3, "reflek_delay": 0.30, "tangkis_hold": 0.30, "tangkis_cd": 1.0, "celah_setelah_tangkis": 0.70, "damage_mult": 0.7},
+	{"agresivitas": 0.45, "waktu_reaksi": 0.65, "peluang_tangkis": 0.55, "reflek_delay": 0.18, "tangkis_hold": 0.35, "tangkis_cd": 0.8, "celah_setelah_tangkis": 0.50, "damage_mult": 0.85},
+	{"agresivitas": 0.75, "waktu_reaksi": 0.3, "peluang_tangkis": 0.85, "reflek_delay": 0.08, "tangkis_hold": 0.40, "tangkis_cd": 0.55, "celah_setelah_tangkis": 0.30, "damage_mult": 1.0},
 ]
 
 
@@ -25,6 +28,10 @@ func apply_difficulty(ai: Node) -> void:
 	ai.set("agresivitas", p["agresivitas"])
 	ai.set("waktu_reaksi", p["waktu_reaksi"])
 	ai.set("peluang_tangkis", p["peluang_tangkis"])
+	ai.set("reflek_delay", p["reflek_delay"])
+	ai.set("tangkis_hold", p["tangkis_hold"])
+	ai.set("tangkis_cd", p["tangkis_cd"])
+	ai.set("celah_setelah_tangkis", p["celah_setelah_tangkis"])
 	# Damage musuh diskalakan per kesulitan agar tidak terasa tidak adil.
 	var fighter = ai.get_parent()
 	if fighter != null:
