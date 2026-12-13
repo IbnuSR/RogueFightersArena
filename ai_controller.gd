@@ -371,7 +371,7 @@ func _physics_process(delta: float) -> void:
 		and block_cd <= 0.0
 		and celah_timer <= 0.0
 		and fighter.is_on_floor()
-		and dist <= jarak_serang + 60.0
+		and dist <= jarak_serang + 90.0
 	):
 
 		if randf() < peluang_tangkis:

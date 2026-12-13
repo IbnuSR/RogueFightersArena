@@ -17,9 +17,9 @@ const DIFFICULTY_NAMES := ["MUDAH", "NORMAL", "SUSAH"]
 # jeda sebelum guard naik, lama guard ditahan, cooldown antar tangkisan,
 # dan celah terbuka setelah berhasil menangkis (kesempatan pemain menyerang).
 const DIFFICULTY_PARAMS := [
-	{"agresivitas": 0.25, "waktu_reaksi": 0.9, "peluang_tangkis": 0.3, "reflek_delay": 0.30, "tangkis_hold": 0.30, "tangkis_cd": 1.0, "celah_setelah_tangkis": 0.70, "damage_mult": 0.7},
-	{"agresivitas": 0.45, "waktu_reaksi": 0.65, "peluang_tangkis": 0.55, "reflek_delay": 0.18, "tangkis_hold": 0.35, "tangkis_cd": 0.8, "celah_setelah_tangkis": 0.50, "damage_mult": 0.85},
-	{"agresivitas": 0.75, "waktu_reaksi": 0.3, "peluang_tangkis": 0.85, "reflek_delay": 0.08, "tangkis_hold": 0.40, "tangkis_cd": 0.55, "celah_setelah_tangkis": 0.30, "damage_mult": 1.0},
+	{"agresivitas": 0.25, "waktu_reaksi": 0.9, "peluang_tangkis": 0.35, "reflek_delay": 0.15, "tangkis_hold": 0.30, "tangkis_cd": 0.9, "celah_setelah_tangkis": 0.65, "damage_mult": 0.7},
+	{"agresivitas": 0.45, "waktu_reaksi": 0.65, "peluang_tangkis": 0.65, "reflek_delay": 0.06, "tangkis_hold": 0.35, "tangkis_cd": 0.65, "celah_setelah_tangkis": 0.45, "damage_mult": 0.85},
+	{"agresivitas": 0.75, "waktu_reaksi": 0.3, "peluang_tangkis": 0.92, "reflek_delay": 0.0, "tangkis_hold": 0.40, "tangkis_cd": 0.45, "celah_setelah_tangkis": 0.35, "damage_mult": 1.0},
 ]
 
 

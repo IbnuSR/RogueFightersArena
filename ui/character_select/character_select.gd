@@ -1000,6 +1000,11 @@ func _on_pick(char_id: String) -> void:
 
 	Audio.play_sfx("ui_click", -6.0)
 
+	# Announcer menyebut nama karakter yang dipilih.
+	var name_vocal := "res://assets/audio/character_name/name_%s.ogg" % char_id
+	if ResourceLoader.exists(name_vocal):
+		Audio.play_sfx(name_vocal, -2.0)
+
 	_selected = char_id
 
 	_start_btn.disabled = false
