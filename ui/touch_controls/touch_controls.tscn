@@ -34,13 +34,13 @@ texture_normal = ExtResource("2_770dv")
 action = "p1_right"
 
 [node name="BtnJump" type="TouchScreenButton" parent="Control" unique_id=1156445687]
-position = Vector2(760, 545)
+position = Vector2(1110, 545)
 scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("4_qtph8")
 action = "p1_jump"
 
 [node name="BtnBlock" type="TouchScreenButton" parent="Control" unique_id=1139214993]
-position = Vector2(935, 375)
+position = Vector2(760, 545)
 scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("5_i8ana")
 action = "p1_block"
@@ -52,13 +52,13 @@ texture_normal = ExtResource("6_4kdgy")
 action = "p1_attack_1"
 
 [node name="BtnAtk2" type="TouchScreenButton" parent="Control" unique_id=1150405424]
-position = Vector2(1110, 545)
+position = Vector2(1110, 375)
 scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("7_ooshg")
 action = "p1_attack_2"
 
 [node name="BtnAtk3" type="TouchScreenButton" parent="Control" unique_id=1125834123]
-position = Vector2(1110, 375)
+position = Vector2(935, 375)
 scale = Vector2(0.32, 0.32)
 texture_normal = ExtResource("8_f1nk2")
 action = "p1_attack_3"
