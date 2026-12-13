@@ -29,10 +29,12 @@ jobs:
           if [ -z "$JAVA_BIN" ]; then
             JAVA_BIN=$(find /usr/lib/jvm -name java -type f 2>/dev/null | head -n 1)
           fi
+          JAVA_BIN=$(readlink -f "$JAVA_BIN")
           echo "JAVA_BIN=$JAVA_BIN"
           JAVA_HOME_DIR=$(dirname "$(dirname "$JAVA_BIN")")
           echo "JAVA_HOME_DIR=$JAVA_HOME_DIR"
           "$JAVA_BIN" -version
+          rm -f /root/debug.keystore
           "$JAVA_HOME_DIR/bin/keytool" -genkeypair -v -keystore /root/debug.keystore -storepass android -alias androiddebugkey -keypass android -keyalg RSA -keysize 2048 -validity 10000 -dname "CN=Android Debug,O=Android,C=US"
           SDK_DIR=/usr/lib/android-sdk
           [ -d "$SDK_DIR" ] || SDK_DIR=$ANDROID_SDK_ROOT
