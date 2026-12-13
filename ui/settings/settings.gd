@@ -77,10 +77,10 @@ func _build() -> void:
 	# Konten di dalam Bingkai Panel
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 65)
-	margin.add_theme_constant_override("margin_right", 65)
-	margin.add_theme_constant_override("margin_top", 28)
-	margin.add_theme_constant_override("margin_bottom", 32)
+	margin.add_theme_constant_override("margin_left", 72)
+	margin.add_theme_constant_override("margin_right", 72)
+	margin.add_theme_constant_override("margin_top", 42)
+	margin.add_theme_constant_override("margin_bottom", 46)
 	panel_container.add_child(margin)
 
 	var v := VBoxContainer.new()
