@@ -10,6 +10,7 @@ const CHARACTER_GALLERY := "res://scenes/main_menu/character/character_gallery.t
 @onready var char_btn: TextureButton = $Button/character
 @onready var settings_btn: TextureButton = $Button/settings
 @onready var exit_btn: TextureButton = $Button/exit
+@onready var menu_box: VBoxContainer = $Button
 
 func _ready() -> void:
 	Audio.play_music("bgm_menu")
@@ -23,6 +24,29 @@ func _ready() -> void:
 
 	for btn in [story_btn, free_btn, char_btn, settings_btn, exit_btn]:
 		UIButtonEffects.apply(btn)
+
+	get_viewport().size_changed.connect(_apply_menu_layout)
+	_apply_menu_layout.call_deferred()
+
+
+# Tombol menu diposisikan mengikuti frame video (mode contain):
+# tengah kolom tombol sejajar huruf E pada kata ARENA (x 28.1% frame),
+# mulai tepat di bawah teks ARENA (y 37% frame).
+func _apply_menu_layout() -> void:
+	var vp := get_viewport_rect().size
+	if vp.x <= 0.0 or vp.y <= 0.0:
+		return
+	var design := Vector2(1280.0, 720.0)
+	var s := minf(vp.x / design.x, vp.y / design.y)
+	var frame_size := design * s
+	var frame_pos := (vp - frame_size) * 0.5
+	var box_size := Vector2(frame_size.x * 0.234, frame_size.y * 0.57)
+	menu_box.set_anchors_preset(Control.PRESET_TOP_LEFT)
+	menu_box.size = box_size
+	menu_box.position = Vector2(
+		frame_pos.x + frame_size.x * 0.281 - box_size.x * 0.5,
+		frame_pos.y + frame_size.y * 0.37
+	)
 
 
 func _on_story_pressed() -> void:
