@@ -80,7 +80,7 @@ func _build() -> void:
 	margin.add_theme_constant_override("margin_left", 64)
 	margin.add_theme_constant_override("margin_right", 64)
 	margin.add_theme_constant_override("margin_top", 36)
-	margin.add_theme_constant_override("margin_bottom", 40)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	panel_container.add_child(margin)
 
 	var v := VBoxContainer.new()
@@ -114,8 +114,8 @@ func _build() -> void:
 	var track_empty_tex = load(ASSETS_PATH + "slider_track_empty.png")
 	if track_empty_tex != null:
 		style_empty.texture = track_empty_tex
-		style_empty.texture_margin_left = 90.0
-		style_empty.texture_margin_right = 90.0
+		style_empty.texture_margin_left = 24.0
+		style_empty.texture_margin_right = 24.0
 		style_empty.texture_margin_top = 10.0
 		style_empty.texture_margin_bottom = 10.0
 		style_empty.content_margin_top = 18.0
@@ -325,10 +325,10 @@ func _apply_button_texture(b: Button) -> void:
 		return
 	var normal := StyleBoxTexture.new()
 	normal.texture = normal_tex
-	normal.texture_margin_left = 90.0
-	normal.texture_margin_right = 90.0
-	normal.texture_margin_top = 40.0
-	normal.texture_margin_bottom = 40.0
+	normal.texture_margin_left = 24.0
+	normal.texture_margin_right = 24.0
+	normal.texture_margin_top = 24.0
+	normal.texture_margin_bottom = 24.0
 	# Content margin kecil agar ukuran minimum tombol tidak membengkak
 	# mengikuti margin tekstur (penyebab tombol meluber).
 	normal.content_margin_left = 10.0
@@ -340,10 +340,10 @@ func _apply_button_texture(b: Button) -> void:
 	if selected_tex != null:
 		var pressed := StyleBoxTexture.new()
 		pressed.texture = selected_tex
-		pressed.texture_margin_left = 90.0
-		pressed.texture_margin_right = 90.0
-		pressed.texture_margin_top = 40.0
-		pressed.texture_margin_bottom = 40.0
+		pressed.texture_margin_left = 24.0
+		pressed.texture_margin_right = 24.0
+		pressed.texture_margin_top = 24.0
+		pressed.texture_margin_bottom = 24.0
 		pressed.content_margin_left = 10.0
 		pressed.content_margin_right = 10.0
 		pressed.content_margin_top = 6.0
@@ -384,18 +384,18 @@ func _show_reset_popup() -> void:
 	var frame_tex = load(ASSETS_PATH + "popup_panel.png")
 	if frame_tex != null:
 		frame.texture = frame_tex
-		frame.patch_margin_left = 150
-		frame.patch_margin_right = 150
-		frame.patch_margin_top = 150
-		frame.patch_margin_bottom = 150
+		frame.patch_margin_left = 36
+		frame.patch_margin_right = 36
+		frame.patch_margin_top = 36
+		frame.patch_margin_bottom = 36
 	panel.add_child(frame)
 
 	var margin := MarginContainer.new()
 	margin.set_anchors_preset(Control.PRESET_FULL_RECT)
-	margin.add_theme_constant_override("margin_left", 55)
-	margin.add_theme_constant_override("margin_right", 55)
-	margin.add_theme_constant_override("margin_top", 45)
-	margin.add_theme_constant_override("margin_bottom", 40)
+	margin.add_theme_constant_override("margin_left", 36)
+	margin.add_theme_constant_override("margin_right", 36)
+	margin.add_theme_constant_override("margin_top", 30)
+	margin.add_theme_constant_override("margin_bottom", 28)
 	panel.add_child(margin)
 
 	var v := VBoxContainer.new()
