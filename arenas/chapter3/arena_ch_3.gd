@@ -890,6 +890,8 @@ func _toggle_pause() -> void:
 	is_paused = not is_paused
 	get_tree().paused = is_paused
 	pause_menu.visible = is_paused
+	if is_paused:
+		btn_resume.grab_focus()
 	video_background.paused = is_paused
 	Audio.play_sfx("ui_click", -6.0)
 

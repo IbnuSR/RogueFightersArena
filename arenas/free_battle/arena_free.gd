@@ -1587,6 +1587,8 @@ func _toggle_pause() -> void:
 	get_tree().paused = is_paused
 
 	pause_menu.visible = is_paused
+	if is_paused:
+		btn_resume.grab_focus()
 
 	video_background.paused = is_paused
 
